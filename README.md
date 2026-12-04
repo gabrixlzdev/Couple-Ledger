@@ -43,13 +43,26 @@ renderer (React UI) -> preload (contextBridge) -> main (IPC) -> application (Use
 
 ---
 
+## Available Scripts
+
+```bash
+npm install        # Install project dependencies
+npm run typecheck  # Run strict TypeScript compiler checks (tsc --noEmit)
+npm test           # Run Vitest unit tests once
+npm run test:watch # Run Vitest in interactive watch mode
+```
+
+---
+
 ## Development Roadmap & Progress
 
 See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full breakdown.
 
 - [ ] **Phase 0 — Project Setup & Tooling**
   - [x] Architecture baseline, roadmap, and privacy `.gitignore`
-  - [ ] Initialize `package.json`, strict TypeScript, Vite + React + Tailwind CSS, Electron, and Vitest
+  - [x] Initialize `package.json`, strict TypeScript (`tsconfig.json`), and Vitest
+  - [ ] Configure ESLint & Prettier
+  - [ ] Set up Electron (`main` / `preload`), React, Vite, and Tailwind CSS
   - [ ] Verify early Windows `.exe` packaging with `electron-builder`
 - [ ] **Phase 1 — Pure Domain & Unit Tests**
 - [ ] **Phase 2 — SQLite Infrastructure & Application Use Cases**

@@ -1,0 +1,27 @@
+{
+  "name": "couple-ledger",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local-first Windows desktop app for couples to plan monthly budgets, split shared expenses, project installments, and simulate debt payoff.",
+  "author": "Gabriel Xavier Luz",
+  "license": "MIT",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gabrixlzdev/Couple-Ledger.git"
+  },
+  "bugs": {
+    "url": "https://github.com/gabrixlzdev/Couple-Ledger/issues"
+  },
+  "homepage": "https://github.com/gabrixlzdev/Couple-Ledger#readme",
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
