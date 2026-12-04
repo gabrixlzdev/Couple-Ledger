@@ -33,23 +33,27 @@ renderer (React UI) -> preload (contextBridge) -> main (IPC) -> application (Use
 
 ## Tech Stack
 
-| Area | Technology |
-| :--- | :--- |
-| Language | TypeScript (`strict: true`) |
-| Desktop Shell | Electron + `electron-builder` (Windows `.exe`) |
-| UI | React + Vite + Tailwind CSS |
-| Database | SQLite via `better-sqlite3` (versioned `.sql` migrations) |
-| Testing | Vitest |
+| Area          | Technology                                                        |
+| :------------ | :---------------------------------------------------------------- |
+| Language      | TypeScript (`strict: true`)                                       |
+| Desktop Shell | Electron + `electron-builder` (Windows `.exe`)                    |
+| UI            | React + Vite + Tailwind CSS                                       |
+| Database      | SQLite via `better-sqlite3` (versioned `.sql` migrations)         |
+| Testing       | Vitest                                                            |
+| Code Quality  | ESLint (Flat Config + Clean Architecture import rules) & Prettier |
 
 ---
 
 ## Available Scripts
 
 ```bash
-npm install        # Install project dependencies
-npm run typecheck  # Run strict TypeScript compiler checks (tsc --noEmit)
-npm test           # Run Vitest unit tests once
-npm run test:watch # Run Vitest in interactive watch mode
+npm install          # Install project dependencies
+npm run typecheck    # Run strict TypeScript compiler checks (tsc --noEmit)
+npm run lint         # Run ESLint code quality and architecture boundary checks
+npm run format       # Auto-format project files with Prettier
+npm run format:check # Verify Prettier formatting without modifying files
+npm test             # Run Vitest unit tests once
+npm run test:watch   # Run Vitest in interactive watch mode
 ```
 
 ---
@@ -61,7 +65,7 @@ See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full breakdown.
 - [ ] **Phase 0 — Project Setup & Tooling**
   - [x] Architecture baseline, roadmap, and privacy `.gitignore`
   - [x] Initialize `package.json`, strict TypeScript (`tsconfig.json`), and Vitest
-  - [ ] Configure ESLint & Prettier
+  - [x] Configure ESLint & Prettier
   - [ ] Set up Electron (`main` / `preload`), React, Vite, and Tailwind CSS
   - [ ] Verify early Windows `.exe` packaging with `electron-builder`
 - [ ] **Phase 1 — Pure Domain & Unit Tests**
