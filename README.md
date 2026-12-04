@@ -1,0 +1,63 @@
+# Couple Ledger
+
+A local-first Windows desktop application (`.exe`) for two partners to plan monthly budgets, split shared household expenses, project credit card installments, and simulate debt payoff strategies.
+
+> **Status:** Early development — **Phase 0 (Architecture & Tooling Setup)**. Source code and runnable scripts will be added incrementally as each milestone in [docs/ROADMAP.md](./docs/ROADMAP.md) is completed.
+
+---
+
+## Core Features (Planned)
+
+- **Monthly Category Budgets:** Compare planned vs. actual spending per category each month.
+- **Expense Attribution & Splitting:** Assign expenses to an individual partner, a `50/50` shared split, or a custom proportional split with deterministic odd-cent handling.
+- **Credit Card Installments:** Project future monthly commitments from multi-installment purchases.
+- **Debt Tracking & Payoff Simulator:** Track balances, interest rates, and due dates, and compare **Snowball** vs. **Avalanche** payoff timelines.
+- **Local-First Privacy:** All real household data stays in a local SQLite file excluded from Git, accompanied by a fictitious seed dataset for safe testing and portfolio evaluation.
+
+---
+
+## Architecture & Engineering Principles
+
+Couple Ledger follows **Clean Architecture** with strict inward-only dependencies. Full details live in [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md).
+
+```text
+renderer (React UI) -> preload (contextBridge) -> main (IPC) -> application (Use Cases) -> domain (Entities & Interfaces) <- infrastructure (SQLite)
+```
+
+1. **Pure Domain Layer (`src/domain/`):** Entities, Value Objects, financial rules, and repository interfaces in pure TypeScript with zero framework or I/O imports.
+2. **Integer-Only Monetary Math:** Currency amounts are stored and calculated in **integer cents** (`1050` = `R$ 10.50`) and percentages in **basis points** (`5000` = `50.00%`), avoiding IEEE-754 floating-point rounding errors.
+3. **Process Isolation (`src/main/` & `src/preload/`):** Electron runs with `contextIsolation: true` and `nodeIntegration: false`, exposing only a narrow typed API over `contextBridge`.
+4. **Automated Unit Tests (`tests/`):** Vitest coverage for domain calculations and application use cases, including odd-cent splits, installment remainders, and debt payoff edge cases.
+
+---
+
+## Tech Stack
+
+| Area | Technology |
+| :--- | :--- |
+| Language | TypeScript (`strict: true`) |
+| Desktop Shell | Electron + `electron-builder` (Windows `.exe`) |
+| UI | React + Vite + Tailwind CSS |
+| Database | SQLite via `better-sqlite3` (versioned `.sql` migrations) |
+| Testing | Vitest |
+
+---
+
+## Development Roadmap & Progress
+
+See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full breakdown.
+
+- [ ] **Phase 0 — Project Setup & Tooling**
+  - [x] Architecture baseline, roadmap, and privacy `.gitignore`
+  - [ ] Initialize `package.json`, strict TypeScript, Vite + React + Tailwind CSS, Electron, and Vitest
+  - [ ] Verify early Windows `.exe` packaging with `electron-builder`
+- [ ] **Phase 1 — Pure Domain & Unit Tests**
+- [ ] **Phase 2 — SQLite Infrastructure & Application Use Cases**
+- [ ] **Phase 3 — Electron IPC & React UI**
+- [ ] **Phase 4 — `.exe` Release & Documentation Polish**
+
+---
+
+## Author
+
+Built by **Gabriel Xavier Luz** ([gabrixlzdev](https://github.com/gabrixlzdev)).
