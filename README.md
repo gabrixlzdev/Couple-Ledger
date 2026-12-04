@@ -2,7 +2,7 @@
 
 A local-first Windows desktop application (`.exe`) for two partners to plan monthly budgets, split shared household expenses, project credit card installments, and simulate debt payoff strategies.
 
-> **Status:** **Phase 0 Completed** — Ready to begin **Phase 1 (Pure Domain & Unit Tests)**. See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full milestone breakdown.
+> **Status:** **Phase 1 In Progress (Pure Domain & Unit Tests)** — Phase 0 tooling and Windows `.exe` packaging are complete. See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full milestone breakdown.
 
 ---
 
@@ -73,6 +73,9 @@ See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full breakdown.
   - [x] Set up React, Vite, and Tailwind CSS renderer shell (`src/renderer/`)
   - [x] Set up Electron (`main` / `preload`) and Windows `.exe` packaging (`electron-builder`)
 - [ ] **Phase 1 — Pure Domain & Unit Tests**
+  - [x] `Money` Value Object core (integer cents, immutability, safe arithmetic) + unit tests
+  - [ ] Deterministic couple expense splitting (`Money.split` / proportional basis points)
+  - [ ] `Transaction`, `Debt`, and `MonthlyBudget` domain rules & payoff simulation
 - [ ] **Phase 2 — SQLite Infrastructure & Application Use Cases**
 - [ ] **Phase 3 — Electron IPC & React UI**
 - [ ] **Phase 4 — `.exe` Release & Documentation Polish**
