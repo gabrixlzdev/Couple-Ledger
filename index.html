@@ -1,0 +1,20 @@
+<!doctype html>
+<!-- Browser/Electron HTML shell for the React Renderer UI -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Restrict scripts and assets to local app files to prevent code injection -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;"
+    />
+    <title>Couple Ledger</title>
+  </head>
+  <body class="bg-slate-950 text-slate-100 antialiased">
+    <!-- Empty DOM container where React mounts the application -->
+    <div id="root"></div>
+    <!-- Entry script compiled on the fly by Vite in dev and bundled in build -->
+    <script type="module" src="/src/renderer/main.tsx"></script>
+  </body>
+</html>

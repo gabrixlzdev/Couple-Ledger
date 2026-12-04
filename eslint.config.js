@@ -1,9 +1,13 @@
+/**
+ * ESLint Flat Configuration: enforces TypeScript safety and Clean Architecture layer boundaries.
+ */
 import js from '@eslint/js';
 import { defineConfig } from 'eslint/config';
 import eslintConfigPrettier from 'eslint-config-prettier';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
+  // Skip generated build artifacts, coverage reports, and dependencies.
   {
     ignores: [
       'node_modules/**',
@@ -16,13 +20,14 @@ export default defineConfig([
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
+  // Strict TypeScript quality rules across all .ts and .tsx files.
   {
     files: ['**/*.ts', '**/*.tsx'],
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/consistent-type-imports': [
         'error',
-        { prefer: 'type-imports', fixStyle: 'inline-type-impor1ts' },
+        { prefer: 'type-imports', fixStyle: 'inline-type-imports' },
       ],
       '@typescript-eslint/no-unused-vars': [
         'error',
@@ -30,6 +35,7 @@ export default defineConfig([
       ],
     },
   },
+  // Clean Architecture guard: Domain must stay pure with zero I/O, UI, or outer-layer imports.
   {
     files: ['src/domain/**/*.ts'],
     rules: {
@@ -62,6 +68,7 @@ export default defineConfig([
       ],
     },
   },
+  // Clean Architecture guard: Application may depend inward on Domain only.
   {
     files: ['src/application/**/*.ts'],
     rules: {
@@ -79,6 +86,7 @@ export default defineConfig([
       ],
     },
   },
+  // Clean Architecture guard: Renderer UI talks to backend only via preload's window.api.
   {
     files: ['src/renderer/**/*.{ts,tsx}'],
     rules: {
@@ -96,5 +104,6 @@ export default defineConfig([
       ],
     },
   },
+  // Must stay last so Prettier overrides any conflicting stylistic rules above.
   eslintConfigPrettier,
 ]);

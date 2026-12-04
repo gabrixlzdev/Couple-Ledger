@@ -47,13 +47,15 @@ renderer (React UI) -> preload (contextBridge) -> main (IPC) -> application (Use
 ## Available Scripts
 
 ```bash
-npm install          # Install project dependencies
-npm run typecheck    # Run strict TypeScript compiler checks (tsc --noEmit)
-npm run lint         # Run ESLint code quality and architecture boundary checks
-npm run format       # Auto-format project files with Prettier
-npm run format:check # Verify Prettier formatting without modifying files
-npm test             # Run Vitest unit tests once
-npm run test:watch   # Run Vitest in interactive watch mode
+npm install            # Install project dependencies
+npm run dev:renderer   # Start Vite dev server for the React UI
+npm run build:renderer # Build production React UI bundle into dist/
+npm run typecheck      # Run strict TypeScript compiler checks (tsc --noEmit)
+npm run lint           # Run ESLint code quality and architecture boundary checks
+npm run format         # Auto-format project files with Prettier
+npm run format:check   # Verify Prettier formatting without modifying files
+npm test               # Run Vitest unit tests once
+npm run test:watch     # Run Vitest in interactive watch mode
 ```
 
 ---
@@ -66,8 +68,8 @@ See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full breakdown.
   - [x] Architecture baseline, roadmap, and privacy `.gitignore`
   - [x] Initialize `package.json`, strict TypeScript (`tsconfig.json`), and Vitest
   - [x] Configure ESLint & Prettier
-  - [ ] Set up Electron (`main` / `preload`), React, Vite, and Tailwind CSS
-  - [ ] Verify early Windows `.exe` packaging with `electron-builder`
+  - [x] Set up React, Vite, and Tailwind CSS renderer shell (`src/renderer/`)
+  - [ ] Set up Electron (`main` / `preload`) and verify Windows `.exe` packaging with `electron-builder`
 - [ ] **Phase 1 — Pure Domain & Unit Tests**
 - [ ] **Phase 2 — SQLite Infrastructure & Application Use Cases**
 - [ ] **Phase 3 — Electron IPC & React UI**
