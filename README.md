@@ -2,7 +2,7 @@
 
 A local-first Windows desktop application (`.exe`) for two partners to plan monthly budgets, split shared household expenses, project credit card installments, and simulate debt payoff strategies.
 
-> **Status:** Early development — **Phase 0 (Architecture & Tooling Setup)**. Source code and runnable scripts will be added incrementally as each milestone in [docs/ROADMAP.md](./docs/ROADMAP.md) is completed.
+> **Status:** **Phase 0 Completed** — Ready to begin **Phase 1 (Pure Domain & Unit Tests)**. See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full milestone breakdown.
 
 ---
 
@@ -48,9 +48,11 @@ renderer (React UI) -> preload (contextBridge) -> main (IPC) -> application (Use
 
 ```bash
 npm install            # Install project dependencies
-npm run dev:renderer   # Start Vite dev server for the React UI
-npm run build:renderer # Build production React UI bundle into dist/
-npm run typecheck      # Run strict TypeScript compiler checks (tsc --noEmit)
+npm run dev            # Launch Vite + Electron desktop window with live reload
+npm run dev:renderer   # Start Vite dev server for the React UI only
+npm run build          # Compile React UI (dist/) and Electron shell (dist-electron/)
+npm run dist:win       # Package a Windows .exe installer into release/
+npm run typecheck      # Run strict TypeScript checks across Renderer and Electron
 npm run lint           # Run ESLint code quality and architecture boundary checks
 npm run format         # Auto-format project files with Prettier
 npm run format:check   # Verify Prettier formatting without modifying files
@@ -64,12 +66,12 @@ npm run test:watch     # Run Vitest in interactive watch mode
 
 See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full breakdown.
 
-- [ ] **Phase 0 — Project Setup & Tooling**
+- [x] **Phase 0 — Project Setup & Tooling**
   - [x] Architecture baseline, roadmap, and privacy `.gitignore`
   - [x] Initialize `package.json`, strict TypeScript (`tsconfig.json`), and Vitest
   - [x] Configure ESLint & Prettier
   - [x] Set up React, Vite, and Tailwind CSS renderer shell (`src/renderer/`)
-  - [ ] Set up Electron (`main` / `preload`) and verify Windows `.exe` packaging with `electron-builder`
+  - [x] Set up Electron (`main` / `preload`) and Windows `.exe` packaging (`electron-builder`)
 - [ ] **Phase 1 — Pure Domain & Unit Tests**
 - [ ] **Phase 2 — SQLite Infrastructure & Application Use Cases**
 - [ ] **Phase 3 — Electron IPC & React UI**

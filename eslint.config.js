@@ -20,9 +20,9 @@ export default defineConfig([
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
-  // Strict TypeScript quality rules across all .ts and .tsx files.
+  // Strict TypeScript quality rules across all .ts, .tsx, and .cts files.
   {
-    files: ['**/*.ts', '**/*.tsx'],
+    files: ['**/*.ts', '**/*.tsx', '**/*.cts'],
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/consistent-type-imports': [
