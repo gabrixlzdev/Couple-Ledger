@@ -72,4 +72,51 @@ describe('Money Value Object', () => {
       expect(Money.zero().isNegative()).toBe(false);
     });
   });
+
+  // Deterministic couple splits and installment allocation
+  describe('allocate', () => {
+    it('splits an odd cent 50/50 deterministically without losing a cent', () => {
+      const parts = Money.fromCents(1001).allocate([1, 1]);
+
+      expect(parts.map((part) => part.cents)).toEqual([501, 500]);
+    });
+
+    it('supports proportional basis-point splits (60% / 40%)', () => {
+      const parts = Money.fromCents(10000).allocate([6000, 4000]);
+
+      expect(parts.map((part) => part.cents)).toEqual([6000, 4000]);
+    });
+
+    it('distributes installment remainders across the earliest shares', () => {
+      const threeWayTen = Money.fromCents(1000).allocate([1, 1, 1]);
+      const threeWayTenAndOne = Money.fromCents(1001).allocate([1, 1, 1]);
+
+      expect(threeWayTen.map((part) => part.cents)).toEqual([334, 333, 333]);
+      expect(threeWayTenAndOne.map((part) => part.cents)).toEqual([334, 334, 333]);
+    });
+
+    it('preserves exact sum for negative amounts and zero amounts', () => {
+      const negativeParts = Money.fromCents(-1001).allocate([1, 1]);
+      const zeroParts = Money.zero().allocate([1, 1]);
+
+      expect(negativeParts.map((part) => part.cents)).toEqual([-501, -500]);
+      expect(zeroParts.map((part) => part.cents)).toEqual([0, 0]);
+    });
+
+    it('never gives remainder cents to a zero-weight share', () => {
+      const parts = Money.fromCents(1001).allocate([0, 1, 1]);
+
+      expect(parts.map((part) => part.cents)).toEqual([0, 501, 500]);
+    });
+
+    it('throws when ratios are empty, all zero, negative, or non-integer', () => {
+      const money = Money.fromCents(1000);
+
+      expect(() => money.allocate([])).toThrow();
+      expect(() => money.allocate([0, 0])).toThrow();
+      expect(() => money.allocate([-1, 2])).toThrow();
+      expect(() => money.allocate([1.5, 2])).toThrow();
+      expect(() => money.allocate([Number.NaN, 1])).toThrow();
+    });
+  });
 });

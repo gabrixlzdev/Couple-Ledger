@@ -74,7 +74,7 @@ See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full breakdown.
   - [x] Set up Electron (`main` / `preload`) and Windows `.exe` packaging (`electron-builder`)
 - [ ] **Phase 1 — Pure Domain & Unit Tests**
   - [x] `Money` Value Object core (integer cents, immutability, safe arithmetic) + unit tests
-  - [ ] Deterministic couple expense splitting (`Money.split` / proportional basis points)
+  - [x] Deterministic couple expense splitting (`Money.allocate` / proportional basis points) + unit tests
   - [ ] `Transaction`, `Debt`, and `MonthlyBudget` domain rules & payoff simulation
 - [ ] **Phase 2 — SQLite Infrastructure & Application Use Cases**
 - [ ] **Phase 3 — Electron IPC & React UI**
