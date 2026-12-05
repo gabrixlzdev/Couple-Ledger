@@ -77,7 +77,8 @@ See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full breakdown.
   - [x] Deterministic couple expense splitting (`Money.allocate` / proportional basis points) + unit tests
   - [x] Functional `Either<Left, Right>` error-handling utility + unit tests
   - [x] `Transaction` Entity (validation invariants, ISO dates, installments, `signedAmount`) + unit tests
-  - [ ] `MonthlyBudget`, `Debt`, installment projection & payoff simulation (Snowball / Avalanche)
+  - [x] `MonthlyBudget` Entity (planned vs. actual variance & over-budget checks) + unit tests
+  - [ ] `Debt` Entity, installment projection & payoff simulation (Snowball / Avalanche)
 - [ ] **Phase 2 — SQLite Infrastructure & Application Use Cases**
 - [ ] **Phase 3 — Electron IPC & React UI**
 - [ ] **Phase 4 — `.exe` Release & Documentation Polish**
