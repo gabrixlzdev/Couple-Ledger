@@ -2,8 +2,8 @@
  * Unit tests for the Debt Domain Entity (invariants, monthly interest, and immutable payments).
  */
 import { describe, expect, it } from 'vitest';
-import { Debt, type DebtProps } from '../../src/domain/entities/Debt';
-import { Money } from '../../src/domain/value-objects/Money';
+import { Debt, type DebtProps } from '../../../src/domain/entities/Debt';
+import { Money } from '../../../src/domain/value-objects/Money';
 
 // Reusable valid baseline props so each test overrides only the scenario under test.
 function makeValidDebtProps(overrides: Partial<DebtProps> = {}): DebtProps {

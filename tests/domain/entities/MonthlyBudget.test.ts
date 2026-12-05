@@ -2,8 +2,8 @@
  * Unit tests for the MonthlyBudget Domain Entity (validation, remaining balance, and over-budget checks).
  */
 import { describe, expect, it } from 'vitest';
-import { MonthlyBudget, type MonthlyBudgetProps } from '../../src/domain/entities/MonthlyBudget';
-import { Money } from '../../src/domain/value-objects/Money';
+import { MonthlyBudget, type MonthlyBudgetProps } from '../../../src/domain/entities/MonthlyBudget';
+import { Money } from '../../../src/domain/value-objects/Money';
 
 // Reusable valid baseline props so each test focuses on one variation.
 function makeValidBudgetProps(overrides: Partial<MonthlyBudgetProps> = {}): MonthlyBudgetProps {

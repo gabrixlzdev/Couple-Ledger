@@ -2,7 +2,7 @@
  * Unit tests for the functional Either<L, R> error-handling utility.
  */
 import { describe, expect, it } from 'vitest';
-import { type Either, left, right } from '../../src/domain/shared/Either';
+import { type Either, left, right } from '../../../src/domain/shared/Either';
 
 // Small helper simulating a Use Case returning an explicit failure or success.
 function divideSafe(dividend: number, divisor: number): Either<string, number> {

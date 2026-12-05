@@ -2,8 +2,8 @@
  * Unit tests for the Transaction Domain Entity (validation invariants, installments, and signedAmount).
  */
 import { describe, expect, it } from 'vitest';
-import { Transaction, type TransactionProps } from '../../src/domain/entities/Transaction';
-import { Money } from '../../src/domain/value-objects/Money';
+import { Transaction, type TransactionProps } from '../../../src/domain/entities/Transaction';
+import { Money } from '../../../src/domain/value-objects/Money';
 
 // Reusable valid baseline props so individual tests only override the field under test.
 function makeValidProps(overrides: Partial<TransactionProps> = {}): TransactionProps {

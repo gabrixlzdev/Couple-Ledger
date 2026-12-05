@@ -34,6 +34,7 @@
 2. **Deterministic Rounding:** When splitting an odd cent (e.g., `1001` cents 50/50), the rule must be explicit and unit-tested so total sum always equals the original amount.
 3. **Local-First & Private:** The SQLite `.db` file lives locally on disk (outside Git) and can be backed up/exported cleanly.
 4. **Hybrid Error Handling:** Low-level Value Objects (`Money`) throw immediately on programmer/invariant bugs (floats, unsafe integer overflow) to keep math ergonomic, while Application Use Cases return an explicit `Either<Left, Right>` type so expected business failures are handled with full TypeScript safety at the IPC boundary.
+5. **Canonical Dates & UI Localization (`i18n`):** Domain logic, tests, and SQLite always store canonical ISO dates (`YYYY-MM-DD`) for exact chronological sorting. Switching UI language (`EN` / `PT-BR`) and date display format (`YYYY-MM-DD` / `DD/MM/YYYY`) lives strictly in the Renderer presentation layer (`src/renderer/`).
 
 ## 4. Initial SQLite Schema (Draft)
 

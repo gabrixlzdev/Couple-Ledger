@@ -2,7 +2,7 @@
  * Unit tests for the Money Value Object (creation, validation, immutability, and arithmetic).
  */
 import { describe, expect, it } from 'vitest';
-import { Money } from '../../src/domain/value-objects/Money';
+import { Money } from '../../../src/domain/value-objects/Money';
 
 describe('Money Value Object', () => {
   // Creation & validation invariants

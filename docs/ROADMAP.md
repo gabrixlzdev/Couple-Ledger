@@ -29,6 +29,7 @@
   3. Monthly Planning (set category budgets)
   4. Pending Debts (balances, due dates, payoff simulator)
 - Add JSON/CSV backup export & import.
+- Add UI preferences toggle for language (`EN` / `PT-BR`) and date display format (`YYYY-MM-DD` / `DD/MM/YYYY`) while keeping Domain/SQLite in canonical ISO format.
 
 ## Phase 4: `.exe` Release & Portfolio Polish
 
