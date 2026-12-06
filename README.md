@@ -84,7 +84,7 @@ See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full breakdown.
   - [x] Credit card installment projection (`projectInstallments` with month-end clamping) + unit tests
   - [x] Debt payoff simulation (`simulateDebtPayoff` — Snowball vs. Avalanche) + unit tests
   - [x] `Owner` Entity (partner & shared basis-point splits) + unit tests
-  - [ ] `Goal` Entity (couple goals, wishlist & 50/30/20 savings allocation)
+  - [x] `Goal` Entity (couple goals, wishlist, savings & monthly target) + unit tests
 - [ ] **Phase 2 — SQLite Infrastructure & Application Use Cases**
 - [ ] **Phase 3 — Electron IPC & React UI**
 - [ ] **Phase 4 — `.exe` Release & Documentation Polish**
