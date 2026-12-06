@@ -4,7 +4,7 @@
 
 A local-first Windows desktop application (`.exe`) for two partners to plan monthly budgets, split shared household expenses, project credit card installments, and simulate debt payoff strategies.
 
-> **Status:** **Phase 1 Completed (Pure Domain & Unit Tests)** — Ready to begin **Phase 2 (SQLite Infrastructure & Application Use Cases)**. See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full milestone breakdown.
+> **Status:** **Phase 2 In Progress (SQLite Infrastructure & Application Use Cases)** — Phase 0 and Phase 1 (`70` passing unit tests) are complete. See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full milestone breakdown.
 
 ---
 
@@ -86,6 +86,9 @@ See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full breakdown.
   - [x] `Owner` Entity (partner & shared basis-point splits) + unit tests
   - [x] `Goal` Entity (couple goals, wishlist, savings & monthly target) + unit tests
 - [ ] **Phase 2 — SQLite Infrastructure & Application Use Cases**
+  - [x] Domain Repository interfaces (`IOwner`, `ITransaction`, `IMonthlyBudget`, `IDebt`, `IGoal`)
+  - [ ] SQLite connection (`better-sqlite3`), versioned SQL migrations, and concrete repositories
+  - [ ] Application Use Cases and fictitious seed script
 - [ ] **Phase 3 — Electron IPC & React UI**
 - [ ] **Phase 4 — `.exe` Release & Documentation Polish**
 
