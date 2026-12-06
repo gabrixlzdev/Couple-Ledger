@@ -2,7 +2,7 @@
 
 A local-first Windows desktop application (`.exe`) for two partners to plan monthly budgets, split shared household expenses, project credit card installments, and simulate debt payoff strategies.
 
-> **Status:** **Phase 1 In Progress (Pure Domain & Unit Tests)** — Phase 0 tooling and Windows `.exe` packaging are complete. See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full milestone breakdown.
+> **Status:** **Phase 1 Completed (Pure Domain & Unit Tests)** — Ready to begin **Phase 2 (SQLite Infrastructure & Application Use Cases)**. See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full milestone breakdown.
 
 ---
 
@@ -72,7 +72,7 @@ See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full breakdown.
   - [x] Configure ESLint & Prettier
   - [x] Set up React, Vite, and Tailwind CSS renderer shell (`src/renderer/`)
   - [x] Set up Electron (`main` / `preload`) and Windows `.exe` packaging (`electron-builder`)
-- [ ] **Phase 1 — Pure Domain & Unit Tests**
+- [x] **Phase 1 — Pure Domain & Unit Tests**
   - [x] `Money` Value Object core (integer cents, immutability, safe arithmetic) + unit tests
   - [x] Deterministic couple expense splitting (`Money.allocate` / proportional basis points) + unit tests
   - [x] Functional `Either<Left, Right>` error-handling utility + unit tests
@@ -80,7 +80,7 @@ See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full breakdown.
   - [x] `MonthlyBudget` Entity (planned vs. actual variance & over-budget checks) + unit tests
   - [x] `Debt` Entity (basis-point monthly interest, immutable payments, auto `paid_off` status) + unit tests
   - [x] Credit card installment projection (`projectInstallments` with month-end clamping) + unit tests
-  - [ ] Debt payoff simulation (`simulateDebtPayoff` — Snowball vs. Avalanche)
+  - [x] Debt payoff simulation (`simulateDebtPayoff` — Snowball vs. Avalanche) + unit tests
 - [ ] **Phase 2 — SQLite Infrastructure & Application Use Cases**
 - [ ] **Phase 3 — Electron IPC & React UI**
 - [ ] **Phase 4 — `.exe` Release & Documentation Polish**
