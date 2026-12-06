@@ -36,3 +36,10 @@
 - Build Windows `.exe` installer via `electron-builder` and test on clean local database.
 - Write English `README.md` with architecture diagram, screenshots/GIF, and local setup instructions.
 - Publish v1.0.0 `.exe` on GitHub Releases (`gabrixlzdev/couple-ledger`).
+
+## Future Versions (v1.1 / v2.0 Roadmap)
+
+- **Recurring Bills & Due-Date Reminders:** Auto-generate monthly fixed bills (rent, internet, utilities).
+- **Emergency Fund Runway Tracker:** Calculate how many months of essential expenses current savings cover.
+- **Transaction Notes & Tags:** Optional context notes per transaction for partner visibility.
+- **Mobile PWA + Cloud Sync (v2.0):** Reuse pure `src/domain/` and `src/application/` in an installable iOS/Android PWA with real-time partner sync.

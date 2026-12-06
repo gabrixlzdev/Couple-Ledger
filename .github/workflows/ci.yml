@@ -1,0 +1,49 @@
+# Continuous Integration (CI): runs formatting, lint, strict typecheck, tests, and build on every push & PR.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    name: Format, Lint, Typecheck, Test & Build
+    runs-on: ubuntu-latest
+
+    steps:
+      # Check out repository code into the GitHub runner.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Install Node.js 24 matching local development and cache npm packages for faster runs.
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      # Clean install exact locked versions from package-lock.json (faster and stricter than npm install).
+      - name: Install dependencies
+        run: npm ci
+
+      # Verify Prettier code formatting across all tracked files.
+      - name: Check formatting
+        run: npm run format:check
+
+      # Verify ESLint code quality and Clean Architecture import boundaries.
+      - name: Run ESLint
+        run: npm run lint
+
+      # Verify strict TypeScript across both Renderer and Electron Main/Preload configs.
+      - name: Run TypeScript typecheck
+        run: npm run typecheck
+
+      # Run all Vitest unit tests.
+      - name: Run unit tests
+        run: npm test
+
+      # Verify both React (Vite) and Electron TypeScript production builds succeed.
+      - name: Verify production build
+        run: npm run build

@@ -1,5 +1,7 @@
 # Couple Ledger
 
+[![CI](https://github.com/gabrixlzdev/Couple-Ledger/actions/workflows/ci.yml/badge.svg)](https://github.com/gabrixlzdev/Couple-Ledger/actions/workflows/ci.yml)
+
 A local-first Windows desktop application (`.exe`) for two partners to plan monthly budgets, split shared household expenses, project credit card installments, and simulate debt payoff strategies.
 
 > **Status:** **Phase 1 Completed (Pure Domain & Unit Tests)** — Ready to begin **Phase 2 (SQLite Infrastructure & Application Use Cases)**. See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full milestone breakdown.
@@ -81,6 +83,8 @@ See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full breakdown.
   - [x] `Debt` Entity (basis-point monthly interest, immutable payments, auto `paid_off` status) + unit tests
   - [x] Credit card installment projection (`projectInstallments` with month-end clamping) + unit tests
   - [x] Debt payoff simulation (`simulateDebtPayoff` — Snowball vs. Avalanche) + unit tests
+  - [x] `Owner` Entity (partner & shared basis-point splits) + unit tests
+  - [ ] `Goal` Entity (couple goals, wishlist & 50/30/20 savings allocation)
 - [ ] **Phase 2 — SQLite Infrastructure & Application Use Cases**
 - [ ] **Phase 3 — Electron IPC & React UI**
 - [ ] **Phase 4 — `.exe` Release & Documentation Polish**

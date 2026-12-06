@@ -38,8 +38,9 @@
 
 ## 4. Initial SQLite Schema (Draft)
 
-- `owners`: `id`, `name` (`Gabriel`, `Wife`, `Shared`), `default_split_bps` (basis points, e.g. `5000` = 50.00%)
-- `categories`: `id`, `name`, `type` (`income` | `expense`), `color`
+- `owners`: `id`, `name` (`Gabriel`, `Wife`, `Shared`), `kind` (`partner` | `shared`), `default_split_bps` (basis points, e.g. `5000` = 50.00%)
+- `categories`: `id`, `name`, `type` (`income` | `expense`), `bucket` (`needs` | `wants` | `savings`), `color`
 - `transactions`: `id`, `description`, `amount_cents`, `type`, `category_id`, `owner_id`, `occurred_on` (ISO `YYYY-MM-DD`), `installment_group_id`, `installment_number`, `total_installments`, `created_at`
 - `monthly_budgets`: `id`, `month` (`YYYY-MM`), `category_id`, `planned_cents`
 - `debts`: `id`, `name`, `creditor`, `total_cents`, `remaining_cents`, `interest_bps`, `minimum_payment_cents`, `due_day`, `owner_id`, `status`
+- `goals`: `id`, `title`, `owner_id`, `target_cents`, `saved_cents`, `priority` (`low` | `medium` | `high`), `target_month` (`YYYY-MM`, nullable), `status` (`planned` | `completed`)
