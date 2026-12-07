@@ -1,20 +1,41 @@
 /**
  * Electron Main process entry point.
- * Manages desktop window lifecycle and registers validated IPC handlers.
+ * Initializes the local SQLite database inside userData, runs migrations,
+ * seeds demo data on first launch, registers validated IPC handlers, and opens the window.
  */
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { app, BrowserWindow, ipcMain } from 'electron';
+import type Database from 'better-sqlite3';
+import { app, BrowserWindow } from 'electron';
+import { openDatabase } from '../infrastructure/database/connection';
+import { runMigrations } from '../infrastructure/database/migrate';
+import { seedDemoData } from '../infrastructure/database/seed';
+import { SqliteOwnerRepository } from '../infrastructure/repositories/SqliteOwnerRepository';
+import { registerIpcHandlers } from './ipcHandlers';
 
 // Resolve current directory path in ES Modules (equivalent to __dirname in CommonJS).
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
 
+let db: Database.Database | null = null;
+
 /**
- * Registers IPC channels before any BrowserWindow renders.
+ * Opens ledger.db in Electron's OS userData directory (safe from Git & .exe updates),
+ * applies pending SQL migrations, and seeds fictitious demo data if the DB is empty.
  */
-function registerIpcHandlers(): void {
-  // Health-check channel used to verify Renderer -> Preload -> Main communication.
-  ipcMain.handle('app:ping', () => 'pong');
+async function initializeDatabase(): Promise<Database.Database> {
+  const dbPath = path.join(app.getPath('userData'), 'couple-ledger.db');
+  const migrationsDir = path.join(currentDir, 'migrations');
+
+  const database = openDatabase(dbPath);
+  runMigrations(database, migrationsDir);
+
+  // First-run convenience: seed fictitious demo data when no owners exist yet.
+  const owners = await new SqliteOwnerRepository(database).listAll();
+  if (owners.length === 0) {
+    await seedDemoData(database);
+  }
+
+  return database;
 }
 
 /**
@@ -22,10 +43,10 @@ function registerIpcHandlers(): void {
  */
 async function createMainWindow(): Promise<void> {
   const mainWindow = new BrowserWindow({
-    width: 1100,
-    height: 760,
-    minWidth: 900,
-    minHeight: 620,
+    width: 1200,
+    height: 800,
+    minWidth: 960,
+    minHeight: 640,
     title: 'Couple Ledger',
     backgroundColor: '#020617',
     webPreferences: {
@@ -52,7 +73,8 @@ async function createMainWindow(): Promise<void> {
 
 // Boot sequence once Electron finishes initializing its runtime.
 void app.whenReady().then(async () => {
-  registerIpcHandlers();
+  db = await initializeDatabase();
+  registerIpcHandlers(db);
   await createMainWindow();
 
   app.on('activate', () => {
@@ -60,6 +82,12 @@ void app.whenReady().then(async () => {
       void createMainWindow();
     }
   });
+});
+
+// Close SQLite cleanly before exiting the desktop application.
+app.on('before-quit', () => {
+  db?.close();
+  db = null;
 });
 
 // Quit cleanly when all windows are closed on Windows and Linux.

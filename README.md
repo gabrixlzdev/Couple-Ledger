@@ -4,7 +4,7 @@
 
 A local-first Windows desktop application (`.exe`) for two partners to plan monthly budgets, split shared household expenses, project credit card installments, and simulate debt payoff strategies.
 
-> **Status:** **Phase 2 Completed (SQLite Infrastructure & Application Use Cases)** — Ready to begin **Phase 3 (Electron IPC & React UI)**. See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full milestone breakdown.
+> **Status:** **Phase 3 In Progress (Electron IPC & React UI)** — Phase 0, Phase 1, and Phase 2 (`21` test files, `94` passing tests) are complete. See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full milestone breakdown.
 
 ---
 
@@ -92,6 +92,10 @@ See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full breakdown.
   - [x] Application Use Cases (`AddTransaction`, `GetMonthlySummary`, `UpsertMonthlyBudget`, `SimulateDebtPayoffUseCase`) + unit tests
   - [x] Idempotent fictitious demo data seeder (`seedDemoData`) + integration test
 - [ ] **Phase 3 — Electron IPC & React UI**
+  - [x] Typed Preload (`contextBridge`) and validated Main IPC handlers wired to SQLite & Use Cases
+  - [ ] UI preferences (`EN`/`PT-BR`, `YYYY-MM-DD`/`DD/MM/YYYY`) and navigation shell
+  - [ ] Monthly Dashboard with Recharts (Donut by category, Pie by owner, Planned vs. Actual)
+  - [ ] Transactions & Installments, Monthly Planning, Pending Debts Simulator, and Goals views
 - [ ] **Phase 4 — `.exe` Release & Documentation Polish**
 
 ---

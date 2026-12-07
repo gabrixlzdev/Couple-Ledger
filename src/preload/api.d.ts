@@ -1,9 +1,135 @@
 /**
- * Shared TypeScript contract for the safe IPC bridge exposed on window.api.
+ * Shared TypeScript DTO contracts for the safe IPC bridge exposed on window.api.
+ * Every monetary field uses integer cents and every date uses canonical ISO YYYY-MM-DD / YYYY-MM.
  */
+
+/** Explicit IPC result envelope mirroring Either<Left, Right> across process boundaries. */
+export type IpcResult<T> = { ok: true; data: T } | { ok: false; error: string };
+
+export interface OwnerDto {
+  readonly id: string;
+  readonly name: string;
+  readonly kind: 'partner' | 'shared';
+  readonly defaultSplitBps: number;
+}
+
+export interface CategoryDto {
+  readonly id: string;
+  readonly name: string;
+  readonly type: 'income' | 'expense';
+  readonly bucket: 'needs' | 'wants' | 'savings';
+  readonly color: string;
+}
+
+export interface TransactionDto {
+  readonly id: string;
+  readonly description: string;
+  readonly amountCents: number;
+  readonly type: 'income' | 'expense';
+  readonly categoryId: string;
+  readonly ownerId: string;
+  readonly occurredOn: string;
+  readonly installment?: {
+    readonly groupId: string;
+    readonly number: number;
+    readonly total: number;
+  };
+}
+
+export interface DebtDto {
+  readonly id: string;
+  readonly name: string;
+  readonly creditor: string;
+  readonly ownerId: string;
+  readonly totalCents: number;
+  readonly remainingCents: number;
+  readonly interestBps: number;
+  readonly minimumPaymentCents: number;
+  readonly dueDay: number;
+  readonly status: 'active' | 'paid_off';
+}
+
+export interface GoalDto {
+  readonly id: string;
+  readonly title: string;
+  readonly ownerId: string;
+  readonly targetCents: number;
+  readonly savedCents: number;
+  readonly priority: 'low' | 'medium' | 'high';
+  readonly targetMonth?: string;
+  readonly status: 'planned' | 'completed';
+}
+
+export interface BootstrapDataDto {
+  readonly owners: readonly OwnerDto[];
+  readonly categories: readonly CategoryDto[];
+  readonly debts: readonly DebtDto[];
+  readonly goals: readonly GoalDto[];
+}
+
+export interface MonthlySummaryDto {
+  readonly month: string;
+  readonly totalIncomeCents: number;
+  readonly totalExpenseCents: number;
+  readonly netBalanceCents: number;
+  readonly expensesByOwner: readonly { readonly ownerId: string; readonly totalCents: number }[];
+  readonly categoryBudgets: readonly {
+    readonly categoryId: string;
+    readonly plannedCents: number;
+    readonly actualCents: number;
+    readonly remainingCents: number;
+    readonly isOverBudget: boolean;
+  }[];
+}
+
+export interface AddTransactionRequest {
+  readonly description: string;
+  readonly amountCents: number;
+  readonly type: 'income' | 'expense';
+  readonly categoryId: string;
+  readonly ownerId: string;
+  readonly occurredOn: string;
+  readonly totalInstallments?: number;
+}
+
+export interface UpsertBudgetRequest {
+  readonly month: string;
+  readonly categoryId: string;
+  readonly plannedCents: number;
+}
+
+export interface SimulatePayoffRequest {
+  readonly monthlyBudgetCents: number;
+  readonly strategy: 'snowball' | 'avalanche';
+}
+
+export interface PayoffSimulationDto {
+  readonly strategy: 'snowball' | 'avalanche';
+  readonly monthsToPayoff: number;
+  readonly totalInterestPaidCents: number;
+  readonly totalPaidCents: number;
+  readonly payoffOrder: readonly string[];
+}
+
 export interface CoupleLedgerApi {
   /** Verifies round-trip IPC communication between Renderer, Preload, and Main. */
   ping: () => Promise<string>;
+  /** Loads initial owners, categories, debts, and goals. */
+  getBootstrapData: () => Promise<IpcResult<BootstrapDataDto>>;
+  /** Loads aggregated monthly income, expenses, owner split, and budget variance. */
+  getMonthlySummary: (yearMonth: string) => Promise<IpcResult<MonthlySummaryDto>>;
+  /** Lists all transactions for a given YYYY-MM month. */
+  listTransactionsByMonth: (yearMonth: string) => Promise<IpcResult<TransactionDto[]>>;
+  /** Adds a single transaction or projected credit card installments. */
+  addTransaction: (input: AddTransactionRequest) => Promise<IpcResult<TransactionDto[]>>;
+  /** Deletes a transaction by id. */
+  deleteTransaction: (id: string) => Promise<IpcResult<void>>;
+  /** Creates or updates a planned monthly budget for a category. */
+  upsertMonthlyBudget: (input: UpsertBudgetRequest) => Promise<IpcResult<void>>;
+  /** Runs the Snowball or Avalanche debt payoff simulation on active debts. */
+  simulateDebtPayoff: (input: SimulatePayoffRequest) => Promise<IpcResult<PayoffSimulationDto>>;
+  /** Seeds realistic fictitious demo data idempotently. */
+  seedDemoData: () => Promise<IpcResult<void>>;
 }
 
 declare global {
