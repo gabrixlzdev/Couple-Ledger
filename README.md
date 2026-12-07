@@ -88,7 +88,7 @@ See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full breakdown.
 - [ ] **Phase 2 — SQLite Infrastructure & Application Use Cases**
   - [x] Domain Repository interfaces (`IOwner`, `ITransaction`, `IMonthlyBudget`, `IDebt`, `IGoal`)
   - [x] SQLite connection (`better-sqlite3`), `001_initial_schema.sql`, and transactional migration runner + tests
-  - [ ] Concrete SQLite repositories (`SqliteOwner`, `SqliteTransaction`, `SqliteMonthlyBudget`, `SqliteDebt`, `SqliteGoal`)
+  - [x] Concrete SQLite repositories (`SqliteOwner`, `SqliteTransaction`, `SqliteMonthlyBudget`, `SqliteDebt`, `SqliteGoal`) + integration tests
   - [ ] Application Use Cases and fictitious seed script
 - [ ] **Phase 3 — Electron IPC & React UI**
 - [ ] **Phase 4 — `.exe` Release & Documentation Polish**
