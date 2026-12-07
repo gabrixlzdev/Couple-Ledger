@@ -4,8 +4,8 @@
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import type Database from 'better-sqlite3';
-import { openDatabase } from '../../src/infrastructure/database/connection';
-import { runMigrations } from '../../src/infrastructure/database/migrate';
+import { openDatabase } from '../../../src/infrastructure/database/connection';
+import { runMigrations } from '../../../src/infrastructure/database/migrate';
 
 describe('SQLite Database & Migrations', () => {
   let db: Database.Database | null = null;
