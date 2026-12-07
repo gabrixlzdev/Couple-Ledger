@@ -4,7 +4,7 @@
 
 A local-first Windows desktop application (`.exe`) for two partners to plan monthly budgets, split shared household expenses, project credit card installments, and simulate debt payoff strategies.
 
-> **Status:** **Phase 2 In Progress (SQLite Infrastructure & Application Use Cases)** — Phase 0 and Phase 1 (`70` passing unit tests) are complete. See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full milestone breakdown.
+> **Status:** **Phase 2 Completed (SQLite Infrastructure & Application Use Cases)** — Ready to begin **Phase 3 (Electron IPC & React UI)**. See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full milestone breakdown.
 
 ---
 
@@ -85,11 +85,12 @@ See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full breakdown.
   - [x] Debt payoff simulation (`simulateDebtPayoff` — Snowball vs. Avalanche) + unit tests
   - [x] `Owner` Entity (partner & shared basis-point splits) + unit tests
   - [x] `Goal` Entity (couple goals, wishlist, savings & monthly target) + unit tests
-- [ ] **Phase 2 — SQLite Infrastructure & Application Use Cases**
+- [x] **Phase 2 — SQLite Infrastructure & Application Use Cases**
   - [x] Domain Repository interfaces (`IOwner`, `ITransaction`, `IMonthlyBudget`, `IDebt`, `IGoal`)
   - [x] SQLite connection (`better-sqlite3`), `001_initial_schema.sql`, and transactional migration runner + tests
   - [x] Concrete SQLite repositories (`SqliteOwner`, `SqliteTransaction`, `SqliteMonthlyBudget`, `SqliteDebt`, `SqliteGoal`) + integration tests
-  - [ ] Application Use Cases and fictitious seed script
+  - [x] Application Use Cases (`AddTransaction`, `GetMonthlySummary`, `UpsertMonthlyBudget`, `SimulateDebtPayoffUseCase`) + unit tests
+  - [x] Idempotent fictitious demo data seeder (`seedDemoData`) + integration test
 - [ ] **Phase 3 — Electron IPC & React UI**
 - [ ] **Phase 4 — `.exe` Release & Documentation Polish**
 
