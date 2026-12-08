@@ -96,7 +96,8 @@ See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full breakdown.
   - [x] UI preferences (`EN`/`PT-BR`, `YYYY-MM-DD`/`DD/MM/YYYY`), formatters + tests, and navigation shell
   - [x] Monthly Dashboard with Recharts (Donut by category, Pie by owner, Planned vs. Actual)
   - [x] Interactive Transactions & Installments view (add, filter by owner/category, delete)
-  - [ ] Monthly Planning, Pending Debts Simulator, and Goals views
+  - [x] Monthly Planning view (edit category limits, live actual vs. planned progress)
+  - [ ] Pending Debts Simulator and Goals views
 - [ ] **Phase 4 — `.exe` Release & Documentation Polish**
 
 ---

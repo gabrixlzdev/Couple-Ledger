@@ -4,6 +4,7 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import type { BootstrapDataDto, MonthlySummaryDto, TransactionDto } from '../preload/api.d.ts';
+import { BudgetsView } from './components/BudgetsView';
 import { DashboardView } from './components/DashboardView';
 import { TransactionsView } from './components/TransactionsView';
 import { type DateFormat, formatIsoDate, type Language } from './formatters';
@@ -226,6 +227,15 @@ export function App() {
               categories={bootstrap?.categories ?? []}
               language={language}
               dateFormat={dateFormat}
+              t={t}
+              onDataChanged={refreshMonthData}
+            />
+          ) : activeTab === 'budgets' ? (
+            <BudgetsView
+              selectedMonth={selectedMonth}
+              summary={summary}
+              categories={bootstrap?.categories ?? []}
+              language={language}
               t={t}
               onDataChanged={refreshMonthData}
             />

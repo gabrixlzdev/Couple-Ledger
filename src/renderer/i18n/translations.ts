@@ -55,6 +55,27 @@ export interface Translations {
     readonly emptyList: string;
     readonly deleteButton: string;
   };
+  readonly budgets: {
+    readonly title: string;
+    readonly subtitle: string;
+    readonly totalPlanned: string;
+    readonly totalActual: string;
+    readonly totalRemaining: string;
+    readonly category: string;
+    readonly actualSpent: string;
+    readonly plannedLimit: string;
+    readonly status: string;
+    readonly saveButton: string;
+    readonly saving: string;
+    readonly saved: string;
+    readonly invalidAmount: string;
+    readonly notSet: string;
+    readonly buckets: {
+      readonly needs: string;
+      readonly wants: string;
+      readonly savings: string;
+    };
+  };
   readonly status: {
     readonly loading: string;
     readonly browserPreview: string;
@@ -116,6 +137,27 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       emptyList: 'No transactions match the current filter for this month.',
       deleteButton: 'Delete',
     },
+    budgets: {
+      title: 'Monthly Category Budgets',
+      subtitle: 'Set or adjust planned spending limits for each expense category.',
+      totalPlanned: 'Total Planned',
+      totalActual: 'Total Spent',
+      totalRemaining: 'Remaining Budget',
+      category: 'Category',
+      actualSpent: 'Actual Spent',
+      plannedLimit: 'Planned Limit (R$)',
+      status: 'Status',
+      saveButton: 'Save',
+      saving: 'Saving...',
+      saved: 'Saved',
+      invalidAmount: 'Enter a valid non-negative amount (e.g., 800.00 or 800,00).',
+      notSet: 'No limit set',
+      buckets: {
+        needs: 'Needs',
+        wants: 'Wants',
+        savings: 'Savings',
+      },
+    },
     status: {
       loading: 'Loading monthly data from SQLite...',
       browserPreview: 'Browser Preview Mode — run `npm run dev` to connect SQLite via Electron.',
@@ -174,6 +216,27 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       filterAllCategories: 'Todas as categorias',
       emptyList: 'Nenhuma transação encontrada para este mês/filtro.',
       deleteButton: 'Excluir',
+    },
+    budgets: {
+      title: 'Orçamento Mensal por Categoria',
+      subtitle: 'Defina ou ajuste os limites planejados para cada categoria de despesa.',
+      totalPlanned: 'Total Planejado',
+      totalActual: 'Total Gasto',
+      totalRemaining: 'Saldo do Orçamento',
+      category: 'Categoria',
+      actualSpent: 'Gasto Atual',
+      plannedLimit: 'Limite Planejado (R$)',
+      status: 'Situação',
+      saveButton: 'Salvar',
+      saving: 'Salvando...',
+      saved: 'Salvo',
+      invalidAmount: 'Digite um valor válido maior ou igual a zero (ex.: 800,00 ou 800.00).',
+      notSet: 'Sem limite',
+      buckets: {
+        needs: 'Essencial',
+        wants: 'Desejos',
+        savings: 'Poupança',
+      },
     },
     status: {
       loading: 'Carregando dados mensais do SQLite...',
