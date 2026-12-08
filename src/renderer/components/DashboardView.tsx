@@ -75,6 +75,34 @@ export function DashboardView({
   });
 
   const budgets = summary?.categoryBudgets ?? [];
+  const settlement = summary?.coupleSettlement;
+
+  // Compute 50/30/20 bucket totals (Needs / Wants / Savings) from this month's expenses.
+  const bucketTotals = { needs: 0, wants: 0, savings: 0 };
+  for (const tx of transactions) {
+    if (tx.type !== 'expense') continue;
+    const cat = categoryMap.get(tx.categoryId);
+    if (cat) {
+      bucketTotals[cat.bucket] += tx.amountCents;
+    }
+  }
+  const totalBucketExpenseCents = bucketTotals.needs + bucketTotals.wants + bucketTotals.savings;
+  const bucketRows: {
+    key: 'needs' | 'wants' | 'savings';
+    targetPct: number;
+    cents: number;
+    color: string;
+  }[] = [
+    { key: 'needs', targetPct: 50, cents: bucketTotals.needs, color: 'bg-sky-500' },
+    { key: 'wants', targetPct: 30, cents: bucketTotals.wants, color: 'bg-amber-500' },
+    { key: 'savings', targetPct: 20, cents: bucketTotals.savings, color: 'bg-emerald-500' },
+  ];
+
+  const partnerAOwner = settlement ? ownerMap.get(settlement.partnerAId) : undefined;
+  const partnerBOwner = settlement ? ownerMap.get(settlement.partnerBId) : undefined;
+  const partnerAName = partnerAOwner ? getOwnerDisplayName(partnerAOwner, language) : 'Partner A';
+  const partnerBName = partnerBOwner ? getOwnerDisplayName(partnerBOwner, language) : 'Partner B';
+  const splitAPct = settlement ? Math.round(settlement.sharedSplitBps / 100) : 50;
 
   return (
     <section className="space-y-6">
@@ -180,6 +208,110 @@ export function DashboardView({
                   <Legend />
                 </PieChart>
               </ResponsiveContainer>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Row 2.5: Couple Monthly Split & 50/30/20 Rule Breakdown */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        {/* Couple Settlement Card */}
+        {settlement && (
+          <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
+            <div className="mb-4 flex items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold text-slate-200">
+                {t.dashboard.settlementTitle}
+              </h3>
+              <span className="rounded-full bg-slate-800 px-2.5 py-0.5 font-mono text-xs text-slate-300">
+                {splitAPct}/{100 - splitAPct}
+              </span>
+            </div>
+
+            <div className="mb-4 rounded-lg border border-slate-800 bg-slate-950/60 px-4 py-2.5 text-xs">
+              <span className="text-slate-400">{t.dashboard.sharedPool}: </span>
+              <span className="font-mono font-semibold text-white">
+                {formatCents(settlement.sharedTotalCents, language)}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {[
+                {
+                  name: partnerAName,
+                  shared: settlement.partnerASharedResponsibilityCents,
+                  direct: settlement.partnerADirectExpenseCents,
+                  total: settlement.partnerATotalShareCents,
+                },
+                {
+                  name: partnerBName,
+                  shared: settlement.partnerBSharedResponsibilityCents,
+                  direct: settlement.partnerBDirectExpenseCents,
+                  total: settlement.partnerBTotalShareCents,
+                },
+              ].map((partner) => (
+                <div
+                  key={partner.name}
+                  className="rounded-lg border border-slate-800 bg-slate-950/60 p-3 text-xs"
+                >
+                  <p className="font-semibold text-white">{partner.name}</p>
+                  <dl className="mt-2 space-y-1">
+                    <div className="flex justify-between text-slate-400">
+                      <dt>{t.dashboard.sharedResponsibility}</dt>
+                      <dd className="font-mono text-slate-200">
+                        {formatCents(partner.shared, language)}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between text-slate-400">
+                      <dt>{t.dashboard.directExpenses}</dt>
+                      <dd className="font-mono text-slate-200">
+                        {formatCents(partner.direct, language)}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between border-t border-slate-800 pt-1.5 font-semibold">
+                      <dt className="text-slate-300">{t.dashboard.totalResponsibility}</dt>
+                      <dd className="font-mono text-emerald-400">
+                        {formatCents(partner.total, language)}
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* 50 / 30 / 20 Bucket Breakdown Card */}
+        <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
+          <h3 className="mb-4 text-sm font-semibold text-slate-200">
+            {t.dashboard.rule503020Title}
+          </h3>
+          {totalBucketExpenseCents === 0 ? (
+            <p className="py-8 text-center text-sm text-slate-500">{t.dashboard.noExpenses}</p>
+          ) : (
+            <div className="space-y-4">
+              {bucketRows.map((row) => {
+                const actualPct = Math.round((row.cents / totalBucketExpenseCents) * 100);
+                return (
+                  <div key={row.key} className="space-y-1.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-medium text-slate-200">
+                        {t.budgets.buckets[row.key]}
+                      </span>
+                      <span className="text-slate-400">
+                        <strong className="font-mono text-slate-100">{actualPct}%</strong> (
+                        {formatCents(row.cents, language)}) • {t.dashboard.targetLabel}{' '}
+                        {row.targetPct}%
+                      </span>
+                    </div>
+                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
+                      <div
+                        className={`h-full rounded-full ${row.color}`}
+                        style={{ width: `${Math.min(100, actualPct)}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>

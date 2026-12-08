@@ -35,6 +35,13 @@ export interface Translations {
     readonly actual: string;
     readonly overBudget: string;
     readonly remaining: string;
+    readonly settlementTitle: string;
+    readonly sharedPool: string;
+    readonly sharedResponsibility: string;
+    readonly directExpenses: string;
+    readonly totalResponsibility: string;
+    readonly rule503020Title: string;
+    readonly targetLabel: string;
   };
   readonly transactions: {
     readonly addTitle: string;
@@ -222,6 +229,13 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       actual: 'Actual',
       overBudget: 'Over budget',
       remaining: 'Remaining',
+      settlementTitle: 'Couple Monthly Split & Responsibility',
+      sharedPool: 'Shared Expenses Pool',
+      sharedResponsibility: 'Share of Shared',
+      directExpenses: 'Direct Expenses',
+      totalResponsibility: 'Total Responsibility',
+      rule503020Title: '50 / 30 / 20 Rule Breakdown',
+      targetLabel: 'Target',
     },
     transactions: {
       addTitle: 'Add Transaction',
@@ -412,6 +426,13 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       actual: 'Realizado',
       overBudget: 'Acima do limite',
       remaining: 'Restante',
+      settlementTitle: 'Divisão Mensal do Casal',
+      sharedPool: 'Total de Despesas Compartilhadas',
+      sharedResponsibility: 'Parte Compartilhada',
+      directExpenses: 'Despesas Individuais',
+      totalResponsibility: 'Total de Responsabilidade',
+      rule503020Title: 'Regra 50 / 30 / 20',
+      targetLabel: 'Meta',
     },
     transactions: {
       addTitle: 'Nova Transação',

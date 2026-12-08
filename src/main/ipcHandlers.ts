@@ -14,6 +14,7 @@ import { Debt } from '../domain/entities/Debt';
 import { Goal } from '../domain/entities/Goal';
 import { Owner } from '../domain/entities/Owner';
 import { type Transaction } from '../domain/entities/Transaction';
+import { calculateCoupleSettlement } from '../domain/services/calculateCoupleSettlement';
 import { Money } from '../domain/value-objects/Money';
 import { seedDemoData } from '../infrastructure/database/seed';
 import { SqliteDebtRepository } from '../infrastructure/repositories/SqliteDebtRepository';
@@ -143,9 +144,38 @@ export function registerIpcHandlers(db: Database.Database): void {
       }
 
       const result = await getMonthlySummaryUseCase.execute(yearMonth);
-      return result.isLeft()
-        ? { ok: false, error: result.value }
-        : { ok: true, data: result.value };
+      if (result.isLeft()) {
+        return { ok: false, error: result.value };
+      }
+
+      // Compute deterministic integer-cent Couple Settlement for the month.
+      const [owners, monthTxs] = await Promise.all([
+        ownerRepo.listAll(),
+        txRepo.findByMonth(yearMonth),
+      ]);
+      const partners = owners.filter((o) => o.kind === 'partner');
+      const sharedOwner = owners.find((o) => o.kind === 'shared');
+
+      let coupleSettlement: MonthlySummaryDto['coupleSettlement'];
+      if (partners[0] && partners[1] && sharedOwner) {
+        const calc = calculateCoupleSettlement({
+          partnerAId: partners[0].id,
+          partnerBId: partners[1].id,
+          sharedOwnerId: sharedOwner.id,
+          sharedSplitBps: sharedOwner.defaultSplitBps,
+          expenses: monthTxs
+            .filter((tx) => tx.type === 'expense')
+            .map((tx) => ({ ownerId: tx.ownerId, amountCents: tx.amount.cents })),
+        });
+        coupleSettlement = {
+          partnerAId: partners[0].id,
+          partnerBId: partners[1].id,
+          sharedSplitBps: sharedOwner.defaultSplitBps,
+          ...calc,
+        };
+      }
+
+      return { ok: true, data: { ...result.value, coupleSettlement } };
     },
   );
 

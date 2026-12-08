@@ -80,6 +80,18 @@ export interface MonthlySummaryDto {
     readonly remainingCents: number;
     readonly isOverBudget: boolean;
   }[];
+  readonly coupleSettlement?: {
+    readonly partnerAId: string;
+    readonly partnerBId: string;
+    readonly sharedSplitBps: number;
+    readonly sharedTotalCents: number;
+    readonly partnerASharedResponsibilityCents: number;
+    readonly partnerBSharedResponsibilityCents: number;
+    readonly partnerADirectExpenseCents: number;
+    readonly partnerBDirectExpenseCents: number;
+    readonly partnerATotalShareCents: number;
+    readonly partnerBTotalShareCents: number;
+  };
 }
 
 export interface AddTransactionRequest {
