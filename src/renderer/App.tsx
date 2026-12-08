@@ -3,8 +3,9 @@
  * Manages UI navigation, EN/PT-BR & ISO/BR preferences, and loads monthly data via window.api.
  */
 import { useEffect, useState } from 'react';
-import type { BootstrapDataDto, MonthlySummaryDto } from '../preload/api.d.ts';
-import { type DateFormat, formatCents, formatIsoDate, type Language } from './formatters';
+import type { BootstrapDataDto, MonthlySummaryDto, TransactionDto } from '../preload/api.d.ts';
+import { DashboardView } from './components/DashboardView';
+import { type DateFormat, formatIsoDate, type Language } from './formatters';
 import { TRANSLATIONS } from './i18n/translations';
 
 type TabId = 'dashboard' | 'transactions' | 'budgets' | 'debts' | 'goals';
@@ -19,6 +20,7 @@ export function App() {
   // Data state loaded asynchronously from Electron Main -> SQLite via window.api.
   const [bootstrap, setBootstrap] = useState<BootstrapDataDto | null>(null);
   const [summary, setSummary] = useState<MonthlySummaryDto | null>(null);
+  const [transactions, setTransactions] = useState<TransactionDto[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
@@ -41,7 +43,7 @@ export function App() {
     });
   }, []);
 
-  // Re-fetch the monthly summary every time the user switches selectedMonth.
+  // Re-fetch monthly summary and transactions every time selectedMonth changes.
   useEffect(() => {
     if (!window.api) {
       return;
@@ -50,12 +52,22 @@ export function App() {
     setLoading(true);
     setError(null);
 
-    void window.api.getMonthlySummary(selectedMonth).then((res) => {
-      if (res.ok) {
-        setSummary(res.data);
+    void Promise.all([
+      window.api.getMonthlySummary(selectedMonth),
+      window.api.listTransactionsByMonth(selectedMonth),
+    ]).then(([summaryRes, txRes]) => {
+      if (summaryRes.ok) {
+        setSummary(summaryRes.data);
       } else {
-        setError(res.error);
+        setError(summaryRes.error);
       }
+
+      if (txRes.ok) {
+        setTransactions(txRes.data);
+      } else {
+        setError(txRes.error);
+      }
+
       setLoading(false);
     });
   }, [selectedMonth]);
@@ -191,38 +203,15 @@ export function App() {
           )}
 
           {activeTab === 'dashboard' ? (
-            <section>
-              <h2 className="mb-4 text-xl font-semibold text-white">{t.nav.dashboard}</h2>
-              {loading ? (
-                <p className="text-sm text-slate-400">{t.status.loading}</p>
-              ) : (
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                  {/* KPI Card 1: Total Income */}
-                  <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
-                    <p className="text-xs font-medium text-slate-400">{t.kpi.income}</p>
-                    <p className="mt-2 text-2xl font-bold text-emerald-400">
-                      {formatCents(summary?.totalIncomeCents ?? 0, language)}
-                    </p>
-                  </div>
-
-                  {/* KPI Card 2: Total Expenses */}
-                  <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
-                    <p className="text-xs font-medium text-slate-400">{t.kpi.expenses}</p>
-                    <p className="mt-2 text-2xl font-bold text-rose-400">
-                      {formatCents(summary?.totalExpenseCents ?? 0, language)}
-                    </p>
-                  </div>
-
-                  {/* KPI Card 3: Net Balance */}
-                  <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
-                    <p className="text-xs font-medium text-slate-400">{t.kpi.netBalance}</p>
-                    <p className="mt-2 text-2xl font-bold text-sky-400">
-                      {formatCents(summary?.netBalanceCents ?? 0, language)}
-                    </p>
-                  </div>
-                </div>
-              )}
-            </section>
+            <DashboardView
+              summary={summary}
+              transactions={transactions}
+              owners={bootstrap?.owners ?? []}
+              categories={bootstrap?.categories ?? []}
+              language={language}
+              t={t}
+              loading={loading}
+            />
           ) : (
             <section className="rounded-xl border border-slate-800 bg-slate-900 p-6">
               <h2 className="text-xl font-semibold text-white">{t.nav[activeTab]}</h2>

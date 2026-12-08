@@ -24,6 +24,17 @@ export interface Translations {
     readonly expenses: string;
     readonly netBalance: string;
   };
+  readonly dashboard: {
+    readonly expensesByCategory: string;
+    readonly expensesByOwner: string;
+    readonly plannedVsActual: string;
+    readonly noExpenses: string;
+    readonly noBudgets: string;
+    readonly planned: string;
+    readonly actual: string;
+    readonly overBudget: string;
+    readonly remaining: string;
+  };
   readonly status: {
     readonly loading: string;
     readonly browserPreview: string;
@@ -54,6 +65,17 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       expenses: 'Total Expenses',
       netBalance: 'Net Balance',
     },
+    dashboard: {
+      expensesByCategory: 'Expenses by Category',
+      expensesByOwner: 'Expenses by Owner',
+      plannedVsActual: 'Planned vs. Actual Budgets',
+      noExpenses: 'No expenses recorded for this month.',
+      noBudgets: 'No category budgets configured for this month.',
+      planned: 'Planned',
+      actual: 'Actual',
+      overBudget: 'Over budget',
+      remaining: 'Remaining',
+    },
     status: {
       loading: 'Loading monthly data from SQLite...',
       browserPreview: 'Browser Preview Mode — run `npm run dev` to connect SQLite via Electron.',
@@ -81,6 +103,17 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       income: 'Receita Total',
       expenses: 'Despesas Totais',
       netBalance: 'Saldo Líquido',
+    },
+    dashboard: {
+      expensesByCategory: 'Despesas por Categoria',
+      expensesByOwner: 'Despesas por Responsável',
+      plannedVsActual: 'Orçamento Planejado vs. Real',
+      noExpenses: 'Nenhuma despesa registrada neste mês.',
+      noBudgets: 'Nenhum orçamento configurado para este mês.',
+      planned: 'Planejado',
+      actual: 'Realizado',
+      overBudget: 'Acima do limite',
+      remaining: 'Restante',
     },
     status: {
       loading: 'Carregando dados mensais do SQLite...',

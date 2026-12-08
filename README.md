@@ -94,7 +94,7 @@ See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full breakdown.
 - [ ] **Phase 3 — Electron IPC & React UI**
   - [x] Typed Preload (`contextBridge`) and validated Main IPC handlers wired to SQLite & Use Cases
   - [x] UI preferences (`EN`/`PT-BR`, `YYYY-MM-DD`/`DD/MM/YYYY`), formatters + tests, and navigation shell
-  - [ ] Monthly Dashboard with Recharts (Donut by category, Pie by owner, Planned vs. Actual)
+  - [x] Monthly Dashboard with Recharts (Donut by category, Pie by owner, Planned vs. Actual)
   - [ ] Transactions & Installments, Monthly Planning, Pending Debts Simulator, and Goals views
 - [ ] **Phase 4 — `.exe` Release & Documentation Polish**
 
