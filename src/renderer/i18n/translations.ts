@@ -171,6 +171,15 @@ export interface Translations {
     readonly seedButton: string;
     readonly seedSuccess: string;
     readonly envHint: string;
+    readonly categoriesTitle: string;
+    readonly categoriesSubtitle: string;
+    readonly categoryNameLabel: string;
+    readonly categoryNamePlaceholder: string;
+    readonly categoryTypeLabel: string;
+    readonly categoryBucketLabel: string;
+    readonly categoryColorLabel: string;
+    readonly addCategoryButton: string;
+    readonly deleteCategoryButton: string;
   };
   readonly status: {
     readonly loading: string;
@@ -353,6 +362,16 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       seedSuccess: 'Fictitious demo data loaded.',
       envHint:
         'Tip: You can also configure startup defaults using a local .env file (see .env.example).',
+      categoriesTitle: 'Categories',
+      categoriesSubtitle:
+        'Add custom income or expense categories, or delete categories not linked to transactions/budgets.',
+      categoryNameLabel: 'Category Name',
+      categoryNamePlaceholder: 'e.g., Pets, Health, Investments',
+      categoryTypeLabel: 'Type',
+      categoryBucketLabel: 'Budget Bucket',
+      categoryColorLabel: 'Color',
+      addCategoryButton: 'Add Category',
+      deleteCategoryButton: 'Delete',
     },
     status: {
       loading: 'Loading monthly data from SQLite...',
@@ -535,6 +554,16 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       seedSuccess: 'Dados fictícios de demonstração carregados.',
       envHint:
         'Dica: você também pode definir padrões iniciais via arquivo .env local (veja .env.example).',
+      categoriesTitle: 'Categorias',
+      categoriesSubtitle:
+        'Adicione categorias personalizadas de receita ou despesa, ou exclua categorias sem lançamentos/orçamentos.',
+      categoryNameLabel: 'Nome da Categoria',
+      categoryNamePlaceholder: 'ex.: Pets, Saúde, Investimentos',
+      categoryTypeLabel: 'Tipo',
+      categoryBucketLabel: 'Grupo (50/30/20)',
+      categoryColorLabel: 'Cor',
+      addCategoryButton: 'Adicionar Categoria',
+      deleteCategoryButton: 'Excluir',
     },
     status: {
       loading: 'Carregando dados mensais do SQLite...',

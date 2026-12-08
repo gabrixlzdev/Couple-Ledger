@@ -270,7 +270,13 @@ export function App() {
               onDataChanged={refreshAllData}
             />
           ) : (
-            <SettingsView owners={bootstrap?.owners ?? []} t={t} onFullRefresh={refreshAllData} />
+            <SettingsView
+              owners={bootstrap?.owners ?? []}
+              categories={bootstrap?.categories ?? []}
+              language={language}
+              t={t}
+              onFullRefresh={refreshAllData}
+            />
           )}
         </main>
       </div>

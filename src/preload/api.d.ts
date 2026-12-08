@@ -139,6 +139,13 @@ export interface AddGoalSavingsRequest {
   readonly amountCents: number;
 }
 
+export interface AddCategoryRequest {
+  readonly name: string;
+  readonly type: 'income' | 'expense';
+  readonly bucket: 'needs' | 'wants' | 'savings';
+  readonly color: string;
+}
+
 export interface PayoffSimulationDto {
   readonly strategy: 'snowball' | 'avalanche';
   readonly monthsToPayoff: number;
@@ -176,6 +183,10 @@ export interface CoupleLedgerApi {
   addGoalSavings: (input: AddGoalSavingsRequest) => Promise<IpcResult<GoalDto>>;
   /** Deletes a goal by id. */
   deleteGoal: (id: string) => Promise<IpcResult<void>>;
+  /** Creates a custom income or expense category. */
+  addCategory: (input: AddCategoryRequest) => Promise<IpcResult<CategoryDto>>;
+  /** Deletes a category by id if it has no linked transactions or monthly budgets. */
+  deleteCategory: (id: string) => Promise<IpcResult<void>>;
   /** Updates an existing household owner's display name or default split basis points. */
   updateOwner: (input: UpdateOwnerRequest) => Promise<IpcResult<OwnerDto>>;
   /** Clears transactions, budgets, debts, and goals while keeping owners and categories. */

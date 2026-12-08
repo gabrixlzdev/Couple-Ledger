@@ -49,6 +49,12 @@ const api: CoupleLedgerApi = {
   // Deletes a goal by id.
   deleteGoal: (id) => ipcRenderer.invoke('goals:delete', id),
 
+  // Creates a custom income or expense category.
+  addCategory: (input) => ipcRenderer.invoke('categories:add', input),
+
+  // Deletes a category if unused by transactions or monthly budgets.
+  deleteCategory: (id) => ipcRenderer.invoke('categories:delete', id),
+
   // Updates a household partner or shared profile's name and default split.
   updateOwner: (input) => ipcRenderer.invoke('owners:update', input),
 

@@ -421,6 +421,72 @@ export function registerIpcHandlers(db: Database.Database): void {
     return { ok: true, data: undefined };
   });
 
+  // Creates a custom income or expense category with validated type, bucket, and hex color.
+  ipcMain.handle('categories:add', (_event, payload: unknown): IpcResult<CategoryDto> => {
+    if (
+      !isRecord(payload) ||
+      typeof payload['name'] !== 'string' ||
+      (payload['type'] !== 'income' && payload['type'] !== 'expense') ||
+      (payload['bucket'] !== 'needs' &&
+        payload['bucket'] !== 'wants' &&
+        payload['bucket'] !== 'savings') ||
+      typeof payload['color'] !== 'string'
+    ) {
+      return { ok: false, error: 'Invalid category payload' };
+    }
+
+    const name = payload['name'].trim();
+    if (name === '') {
+      return { ok: false, error: 'Category name must not be empty' };
+    }
+    if (!/^#[0-9a-fA-F]{6}$/.test(payload['color'])) {
+      return { ok: false, error: 'Category color must be a 6-digit hex code (e.g., #10b981)' };
+    }
+
+    const category: CategoryDto = {
+      id: `cat-${crypto.randomUUID()}`,
+      name,
+      type: payload['type'],
+      bucket: payload['bucket'],
+      color: payload['color'],
+    };
+
+    db.prepare('INSERT INTO categories (id, name, type, bucket, color) VALUES (?, ?, ?, ?, ?)').run(
+      category.id,
+      category.name,
+      category.type,
+      category.bucket,
+      category.color,
+    );
+
+    return { ok: true, data: category };
+  });
+
+  // Deletes a category only if no transactions or monthly budgets reference it.
+  ipcMain.handle('categories:delete', (_event, id: unknown): IpcResult<void> => {
+    if (typeof id !== 'string' || id.trim() === '') {
+      return { ok: false, error: 'Category id must be a non-empty string' };
+    }
+
+    const trimmedId = id.trim();
+    const txUsage = db
+      .prepare('SELECT COUNT(*) AS count FROM transactions WHERE category_id = ?')
+      .get(trimmedId) as { count: number };
+    const budgetUsage = db
+      .prepare('SELECT COUNT(*) AS count FROM monthly_budgets WHERE category_id = ?')
+      .get(trimmedId) as { count: number };
+
+    if (txUsage.count > 0 || budgetUsage.count > 0) {
+      return {
+        ok: false,
+        error: 'Cannot delete a category that is still used by transactions or budgets',
+      };
+    }
+
+    db.prepare('DELETE FROM categories WHERE id = ?').run(trimmedId);
+    return { ok: true, data: undefined };
+  });
+
   // Updates an existing household owner's display name and default split basis points.
   ipcMain.handle(
     'owners:update',

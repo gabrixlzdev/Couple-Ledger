@@ -4,17 +4,45 @@
 
 A local-first Windows desktop application (`.exe`) for two partners to plan monthly budgets, split shared household expenses, project credit card installments, and simulate debt payoff strategies.
 
-> **Status:** **v1.0.4 Active Development (Personalization & CRUD Pass)** — All 6 interactive desktop screens (including `.env` personalization, Household Settings, Debts CRUD, and Goals CRUD) are live with `EN`/`PT-BR` localization and SQLite persistence (`24` test files, `103` passing tests). See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full milestone breakdown.
+> **Status:** **v1.1.0 Complete (Ready for Windows `.exe` Release)** — All 6 interactive desktop screens (Dashboard, Transactions & Installments, Monthly Planning, Debts CRUD + Simulator, Goals CRUD, and Settings/Categories CRUD) are wired end-to-end with SQLite, `.env` personalization, and `EN`/`PT-BR` localization (`24` test files, `103` passing tests). See [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) and [docs/ROADMAP.md](./docs/ROADMAP.md).
 
 ---
 
-## Core Features (Planned)
+## Core Features
 
-- **Monthly Category Budgets:** Compare planned vs. actual spending per category each month.
-- **Expense Attribution & Splitting:** Assign expenses to an individual partner, a `50/50` shared split, or a custom proportional split with deterministic odd-cent handling.
-- **Credit Card Installments:** Project future monthly commitments from multi-installment purchases.
-- **Debt Tracking & Payoff Simulator:** Track balances, interest rates, and due dates, and compare **Snowball** vs. **Avalanche** payoff timelines.
-- **Local-First Privacy:** All real household data stays in a local SQLite file excluded from Git, accompanied by a fictitious seed dataset for safe testing and portfolio evaluation.
+- **Monthly Dashboard:** KPI summary cards, Expenses by Category (Donut), Expenses by Owner (Pie), and Planned vs. Actual category progress bars.
+- **Transactions & Credit Card Installments:** Add, filter (by owner/category), and delete income/expenses with automatic `1x–24x` installment projection across future months.
+- **Monthly Category Budgets:** Set or adjust monthly spending limits per category with live remaining / over-budget tracking.
+- **Pending Debts & Payoff Simulator:** Full CRUD (add debt, record payments, delete) plus side-by-side **Snowball vs. Avalanche** payoff comparison.
+- **Couple Goals & Wishlist:** Create goals with priority badges & target months, contribute savings (auto-completing at 100%), and delete entries.
+- **Household Settings, Categories & `.env` Personalization:** Rename partners, adjust default shared splits, add/delete custom categories, switch `EN` ↔ `PT-BR` & `YYYY-MM-DD` ↔ `DD/MM/YYYY`, and clear demo data in one click.
+
+---
+
+## How It Works (Program Flow)
+
+1. **Startup:** Electron Main (`src/main/index.ts`) loads optional overrides from `.env` (see `.env.example`), opens the local SQLite database inside the OS `userData` folder, applies pending `.sql` migrations, and initializes owners/categories (plus optional fictitious demo data).
+2. **Secure IPC Bridge:** The React UI (`src/renderer/`) never touches Node.js or SQLite directly — it calls strictly typed methods on `window.api` (`src/preload/index.cts`).
+3. **Validation & Business Rules:** Electron Main (`src/main/ipcHandlers.ts`) validates every payload and calls Application Use Cases (`src/application/`) and pure Domain Entities/Services (`src/domain/`), keeping all monetary math in integer cents.
+4. **Persistence & Live UI Sync:** Concrete SQLite repositories (`src/infrastructure/`) persist changes atomically and return JSON-safe DTOs; React refreshes affected views automatically.
+
+See [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for the complete step-by-step data trace and schema.
+
+---
+
+## Local Personalization (`.env`)
+
+Copy `.env.example` to `.env` (gitignored) to customize first-launch defaults:
+
+```env
+COUPLE_PARTNER_A_NAME=Partner A
+COUPLE_PARTNER_B_NAME=Partner B
+COUPLE_SHARED_SPLIT_BPS=5000
+COUPLE_SEED_DEMO=true
+COUPLE_DB_PATH=
+```
+
+You can also rename partners, manage custom categories, or clear demo data at any time from the in-app **Settings** tab.
 
 ---
 

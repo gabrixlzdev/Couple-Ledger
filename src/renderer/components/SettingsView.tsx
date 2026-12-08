@@ -3,17 +3,26 @@
  * Lets the couple rename partner/shared profiles, customize the shared split ratio,
  * clear fictitious demo data to start fresh, or reload demo data.
  */
-import { useEffect, useState } from 'react';
-import type { OwnerDto } from '../../preload/api.d.ts';
-import { type Translations } from '../i18n/translations';
+import { type FormEvent, useEffect, useState } from 'react';
+import type { CategoryDto, OwnerDto } from '../../preload/api.d.ts';
+import { type Language } from '../formatters';
+import { getCategoryDisplayName, type Translations } from '../i18n/translations';
 
 interface SettingsViewProps {
   readonly owners: readonly OwnerDto[];
+  readonly categories: readonly CategoryDto[];
+  readonly language: Language;
   readonly t: Translations;
   readonly onFullRefresh: () => void;
 }
 
-export function SettingsView({ owners, t, onFullRefresh }: SettingsViewProps) {
+export function SettingsView({
+  owners,
+  categories,
+  language,
+  t,
+  onFullRefresh,
+}: SettingsViewProps) {
   // Draft state for owner names and shared split percentages (integer 1–99).
   const [nameDrafts, setNameDrafts] = useState<Record<string, string>>({});
   const [splitDrafts, setSplitDrafts] = useState<Record<string, string>>({});
@@ -26,6 +35,14 @@ export function SettingsView({ owners, t, onFullRefresh }: SettingsViewProps) {
   const [busyAction, setBusyAction] = useState<boolean>(false);
   const [dataMessage, setDataMessage] = useState<string | null>(null);
   const [dataError, setDataError] = useState<string | null>(null);
+
+  // Add Category form state.
+  const [catName, setCatName] = useState<string>('');
+  const [catType, setCatType] = useState<'expense' | 'income'>('expense');
+  const [catBucket, setCatBucket] = useState<'needs' | 'wants' | 'savings'>('wants');
+  const [catColor, setCatColor] = useState<string>('#ec4899');
+  const [catError, setCatError] = useState<string | null>(null);
+  const [addingCat, setAddingCat] = useState<boolean>(false);
 
   // Sync draft inputs whenever bootstrap owners reload.
   useEffect(() => {
@@ -112,6 +129,44 @@ export function SettingsView({ owners, t, onFullRefresh }: SettingsViewProps) {
     onFullRefresh();
   }
 
+  // Creates a custom income or expense category.
+  async function handleAddCategory(event: FormEvent<HTMLFormElement>): Promise<void> {
+    event.preventDefault();
+    setCatError(null);
+    if (!window.api) return;
+
+    setAddingCat(true);
+    const res = await window.api.addCategory({
+      name: catName,
+      type: catType,
+      bucket: catBucket,
+      color: catColor,
+    });
+    setAddingCat(false);
+
+    if (!res.ok) {
+      setCatError(res.error);
+      return;
+    }
+
+    setCatName('');
+    onFullRefresh();
+  }
+
+  // Deletes an unused category by id.
+  async function handleDeleteCategory(categoryId: string): Promise<void> {
+    setCatError(null);
+    if (!window.api) return;
+
+    const res = await window.api.deleteCategory(categoryId);
+    if (!res.ok) {
+      setCatError(res.error);
+      return;
+    }
+
+    onFullRefresh();
+  }
+
   return (
     <div className="space-y-6">
       <div>
@@ -192,6 +247,107 @@ export function SettingsView({ owners, t, onFullRefresh }: SettingsViewProps) {
         </div>
 
         <p className="mt-4 text-xs text-slate-500">{t.settings.envHint}</p>
+      </section>
+
+      {/* Categories Management (Add & Delete) */}
+      <section className="rounded-xl border border-slate-800 bg-slate-900 p-5">
+        <h3 className="text-base font-semibold text-white">{t.settings.categoriesTitle}</h3>
+        <p className="mt-1 text-xs text-slate-400">{t.settings.categoriesSubtitle}</p>
+
+        {catError && (
+          <div className="mt-4 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+            {catError}
+          </div>
+        )}
+
+        <form
+          onSubmit={(e) => void handleAddCategory(e)}
+          className="mt-4 flex flex-wrap items-end gap-3"
+        >
+          <label className="min-w-44 flex-1 text-xs text-slate-400">
+            {t.settings.categoryNameLabel}
+            <input
+              type="text"
+              required
+              value={catName}
+              onChange={(e) => setCatName(e.target.value)}
+              placeholder={t.settings.categoryNamePlaceholder}
+              className="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-white focus:border-emerald-500 focus:outline-none"
+            />
+          </label>
+
+          <label className="w-32 text-xs text-slate-400">
+            {t.settings.categoryTypeLabel}
+            <select
+              value={catType}
+              onChange={(e) => setCatType(e.target.value as 'expense' | 'income')}
+              className="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-sm text-white focus:border-emerald-500 focus:outline-none"
+            >
+              <option value="expense">{t.transactions.expense}</option>
+              <option value="income">{t.transactions.income}</option>
+            </select>
+          </label>
+
+          <label className="w-36 text-xs text-slate-400">
+            {t.settings.categoryBucketLabel}
+            <select
+              value={catBucket}
+              onChange={(e) => setCatBucket(e.target.value as 'needs' | 'wants' | 'savings')}
+              className="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-sm text-white focus:border-emerald-500 focus:outline-none"
+            >
+              <option value="needs">{t.budgets.buckets.needs}</option>
+              <option value="wants">{t.budgets.buckets.wants}</option>
+              <option value="savings">{t.budgets.buckets.savings}</option>
+            </select>
+          </label>
+
+          <label className="w-20 text-xs text-slate-400">
+            {t.settings.categoryColorLabel}
+            <input
+              type="color"
+              value={catColor}
+              onChange={(e) => setCatColor(e.target.value)}
+              className="mt-1 h-9 w-full cursor-pointer rounded-md border border-slate-700 bg-slate-950 p-1"
+            />
+          </label>
+
+          <button
+            type="submit"
+            disabled={addingCat}
+            className="rounded-md bg-emerald-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-50"
+          >
+            {t.settings.addCategoryButton}
+          </button>
+        </form>
+
+        <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {categories.map((cat) => (
+            <div
+              key={cat.id}
+              className="flex items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2"
+            >
+              <div className="flex items-center gap-2.5">
+                <span className="h-3 w-3 rounded-full" style={{ backgroundColor: cat.color }} />
+                <div>
+                  <p className="text-xs font-medium text-white">
+                    {getCategoryDisplayName(cat, language)}
+                  </p>
+                  <p className="text-[11px] text-slate-400">
+                    {cat.type === 'income' ? t.transactions.income : t.transactions.expense} •{' '}
+                    {t.budgets.buckets[cat.bucket]}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => void handleDeleteCategory(cat.id)}
+                className="rounded px-2 py-1 text-[11px] text-slate-400 hover:bg-rose-500/15 hover:text-rose-300"
+              >
+                {t.settings.deleteCategoryButton}
+              </button>
+            </div>
+          ))}
+        </div>
       </section>
 
       {/* Local Database Management */}
