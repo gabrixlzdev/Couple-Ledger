@@ -7,6 +7,7 @@ import {
   formatCents,
   formatIsoDate,
   parseCurrencyToCents,
+  shiftYearMonth,
 } from '../../src/renderer/formatters';
 
 describe('Renderer formatters', () => {
@@ -47,5 +48,12 @@ describe('Renderer formatters', () => {
     expect(formatBpsAsPercent(250, 'pt-BR')).toBe('2,50%');
     expect(formatBpsAsPercent(1299, 'en')).toBe('12.99%');
     expect(formatBpsAsPercent(0, 'en')).toBe('0.00%');
+  });
+
+  it('shifts YYYY-MM months forward and backward across year boundaries', () => {
+    expect(shiftYearMonth('2026-12', 1)).toBe('2027-01');
+    expect(shiftYearMonth('2026-01', -1)).toBe('2025-12');
+    expect(shiftYearMonth('2026-06', 3)).toBe('2026-09');
+    expect(shiftYearMonth('invalid', 1)).toBe('invalid');
   });
 });

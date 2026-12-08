@@ -1,2 +1,7 @@
 /* Global stylesheet entry: activates Tailwind CSS v4 utility classes across src/renderer/ */
 @import 'tailwindcss';
+
+/* Ensure native Electron/Chromium date and month pickers render visible dark-mode controls. */
+:root {
+  color-scheme: dark;
+}

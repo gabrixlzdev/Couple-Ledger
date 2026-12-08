@@ -49,3 +49,20 @@ export function formatBpsAsPercent(bps: number, language: Language): string {
   const value = (bps / 100).toFixed(2);
   return language === 'pt-BR' ? `${value.replace('.', ',')}%` : `${value}%`;
 }
+
+/**
+ * Shifts a canonical YYYY-MM string forward or backward by deltaMonths (e.g., '2026-12' + 1 -> '2027-01').
+ */
+export function shiftYearMonth(yearMonth: string, deltaMonths: number): string {
+  const [yearStr, monthStr] = yearMonth.split('-');
+  const year = Number(yearStr);
+  const month = Number(monthStr);
+  if (!Number.isInteger(year) || !Number.isInteger(month) || month < 1 || month > 12) {
+    return yearMonth;
+  }
+
+  const totalMonths = year * 12 + (month - 1) + deltaMonths;
+  const nextYear = Math.floor(totalMonths / 12);
+  const nextMonth = (((totalMonths % 12) + 12) % 12) + 1;
+  return `${String(nextYear).padStart(4, '0')}-${String(nextMonth).padStart(2, '0')}`;
+}

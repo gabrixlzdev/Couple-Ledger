@@ -3,7 +3,7 @@
  * Lets the couple add single or multi-installment transactions, filter by owner/category,
  * and delete entries while keeping all validation & persistence in Electron Main.
  */
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
 import type { CategoryDto, OwnerDto, TransactionDto } from '../../preload/api.d.ts';
 import {
   type DateFormat,
@@ -46,6 +46,11 @@ export function TransactionsView({
   const [categoryId, setCategoryId] = useState<string>(categories[0]?.id ?? '');
   const [ownerId, setOwnerId] = useState<string>(owners[0]?.id ?? '');
   const [occurredOn, setOccurredOn] = useState<string>(`${selectedMonth}-01`);
+
+  // Keep the default transaction date aligned whenever the user switches months.
+  useEffect(() => {
+    setOccurredOn(`${selectedMonth}-01`);
+  }, [selectedMonth]);
   const [totalInstallments, setTotalInstallments] = useState<number>(1);
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [formError, setFormError] = useState<string | null>(null);

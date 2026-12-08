@@ -10,7 +10,7 @@ import { DebtsView } from './components/DebtsView';
 import { GoalsView } from './components/GoalsView';
 import { SettingsView } from './components/SettingsView';
 import { TransactionsView } from './components/TransactionsView';
-import { type DateFormat, formatIsoDate, type Language } from './formatters';
+import { type DateFormat, formatIsoDate, type Language, shiftYearMonth } from './formatters';
 import { TRANSLATIONS } from './i18n/translations';
 
 type TabId = 'dashboard' | 'transactions' | 'budgets' | 'debts' | 'goals' | 'settings';
@@ -153,13 +153,33 @@ export function App() {
             <label htmlFor="month-picker" className="text-xs font-medium text-slate-400">
               {t.topbar.monthLabel}
             </label>
+            <button
+              type="button"
+              aria-label="Previous month"
+              onClick={() => setSelectedMonth((prev) => shiftYearMonth(prev, -1))}
+              className="rounded-md border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-slate-200 transition hover:bg-slate-800"
+            >
+              ◀
+            </button>
             <input
               id="month-picker"
               type="month"
               value={selectedMonth}
-              onChange={(e) => setSelectedMonth(e.target.value)}
-              className="rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1 text-sm text-white focus:border-emerald-500 focus:outline-none"
+              onChange={(e) => {
+                if (e.target.value) {
+                  setSelectedMonth(e.target.value);
+                }
+              }}
+              className="rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1 text-sm text-white [color-scheme:dark] focus:border-emerald-500 focus:outline-none"
             />
+            <button
+              type="button"
+              aria-label="Next month"
+              onClick={() => setSelectedMonth((prev) => shiftYearMonth(prev, 1))}
+              className="rounded-md border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-slate-200 transition hover:bg-slate-800"
+            >
+              ▶
+            </button>
           </div>
 
           <div className="flex items-center gap-3">
