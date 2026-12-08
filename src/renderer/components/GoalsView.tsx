@@ -4,7 +4,7 @@
  */
 import type { GoalDto, OwnerDto } from '../../preload/api.d.ts';
 import { formatCents, type Language } from '../formatters';
-import { type Translations } from '../i18n/translations';
+import { getGoalDisplayTitle, getOwnerDisplayName, type Translations } from '../i18n/translations';
 
 interface GoalsViewProps {
   readonly goals: readonly GoalDto[];
@@ -21,7 +21,7 @@ const PRIORITY_STYLES: Record<GoalDto['priority'], string> = {
 
 export function GoalsView({ goals, owners, language, t }: GoalsViewProps) {
   // Lookup map to resolve ownerId into human-readable partner/shared names.
-  const ownerMap = new Map(owners.map((o) => [o.id, o.name]));
+  const ownerMap = new Map(owners.map((o) => [o.id, getOwnerDisplayName(o, language)]));
 
   // Aggregate KPI totals across all goals.
   const totalTargetCents = goals.reduce((acc, g) => acc + g.targetCents, 0);
@@ -81,7 +81,9 @@ export function GoalsView({ goals, owners, language, t }: GoalsViewProps) {
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <h3 className="text-sm font-semibold text-white">{goal.title}</h3>
+                      <h3 className="text-sm font-semibold text-white">
+                        {getGoalDisplayTitle(goal, language)}
+                      </h3>
                       <p className="mt-0.5 text-xs text-slate-400">
                         {ownerMap.get(goal.ownerId) ?? goal.ownerId} • {t.goals.targetMonth}:{' '}
                         <span className="font-mono text-slate-300">

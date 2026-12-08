@@ -11,7 +11,7 @@ import {
   type Language,
   parseCurrencyToCents,
 } from '../formatters';
-import { type Translations } from '../i18n/translations';
+import { getDebtDisplayLabels, getOwnerDisplayName, type Translations } from '../i18n/translations';
 
 interface DebtsViewProps {
   readonly debts: readonly DebtDto[];
@@ -22,8 +22,8 @@ interface DebtsViewProps {
 
 export function DebtsView({ debts, owners, language, t }: DebtsViewProps) {
   // Lookup maps for owner names and debt names (used to render payoffOrder ids).
-  const ownerMap = new Map(owners.map((o) => [o.id, o.name]));
-  const debtMap = new Map(debts.map((d) => [d.id, d.name]));
+  const ownerMap = new Map(owners.map((o) => [o.id, getOwnerDisplayName(o, language)]));
+  const debtMap = new Map(debts.map((d) => [d.id, getDebtDisplayLabels(d, language).name]));
 
   // Aggregate KPI totals across active debts.
   const activeDebts = debts.filter((d) => d.status === 'active');
@@ -126,6 +126,7 @@ export function DebtsView({ debts, owners, language, t }: DebtsViewProps) {
         ) : (
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {debts.map((debt) => {
+              const debtLabels = getDebtDisplayLabels(debt, language);
               const paidCents = Math.max(0, debt.totalCents - debt.remainingCents);
               const pctPaid =
                 debt.totalCents > 0
@@ -139,9 +140,9 @@ export function DebtsView({ debts, owners, language, t }: DebtsViewProps) {
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <h3 className="text-sm font-semibold text-white">{debt.name}</h3>
+                      <h3 className="text-sm font-semibold text-white">{debtLabels.name}</h3>
                       <p className="text-xs text-slate-400">
-                        {debt.creditor} • {ownerMap.get(debt.ownerId) ?? debt.ownerId}
+                        {debtLabels.creditor} • {ownerMap.get(debt.ownerId) ?? debt.ownerId}
                       </p>
                     </div>
                     <span

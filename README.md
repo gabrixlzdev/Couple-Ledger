@@ -4,7 +4,7 @@
 
 A local-first Windows desktop application (`.exe`) for two partners to plan monthly budgets, split shared household expenses, project credit card installments, and simulate debt payoff strategies.
 
-> **Status:** **v1.0 Feature Complete (Phase 3 Done — Ready for `.exe` Packaging & Polish)** — All 5 interactive desktop screens (Dashboard, Transactions & Installments, Monthly Planning, Pending Debts Simulator, and Couple Goals) are wired end-to-end with SQLite (`22` test files, `98` passing tests). See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full milestone breakdown.
+> **Status:** **v1.0.1 Active Development (Polish & Personalization Pass)** — All 5 interactive desktop screens are live with `EN`/`PT-BR` localization (including built-in categories, owners, demo debts & goals) and SQLite persistence (`23` test files, `101` passing tests). See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full milestone breakdown.
 
 ---
 

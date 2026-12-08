@@ -387,3 +387,76 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     },
   },
 };
+
+// Built-in seeded category labels translated for PT-BR UI display (custom categories keep their saved name).
+const DEFAULT_CATEGORY_PT_BR: Record<string, string> = {
+  'cat-salary': 'Salário',
+  'cat-housing': 'Moradia e Contas',
+  'cat-groceries': 'Supermercado',
+  'cat-dining': 'Lazer e Restaurantes',
+  'cat-home': 'Casa e Eletrônicos',
+  'cat-emergency': 'Reserva de Emergência',
+};
+
+// Default seeded owner labels translated for PT-BR only if the user hasn't renamed them.
+const DEFAULT_OWNER_PT_BR: Record<string, string> = {
+  'Partner A': 'Parceiro A',
+  'Partner B': 'Parceiro B',
+  'Shared (50/50)': 'Compartilhado (50/50)',
+};
+
+/** Returns the localized display label for a category, falling back to its stored name. */
+export function getCategoryDisplayName(
+  category: { readonly id: string; readonly name: string },
+  language: Language,
+): string {
+  if (language === 'pt-BR' && DEFAULT_CATEGORY_PT_BR[category.id]) {
+    return DEFAULT_CATEGORY_PT_BR[category.id] ?? category.name;
+  }
+  return category.name;
+}
+
+/** Returns the localized display label for default seeded owners while preserving custom names. */
+export function getOwnerDisplayName(
+  owner: { readonly id: string; readonly name: string },
+  language: Language,
+): string {
+  if (language === 'pt-BR' && DEFAULT_OWNER_PT_BR[owner.name]) {
+    return DEFAULT_OWNER_PT_BR[owner.name] ?? owner.name;
+  }
+  return owner.name;
+}
+
+// Built-in demo debt labels translated for PT-BR UI display (custom debts keep their stored text).
+const DEFAULT_DEBT_PT_BR: Record<string, { readonly name: string; readonly creditor: string }> = {
+  'debt-demo-1': { name: 'Fatura do Cartão de Crédito', creditor: 'Banco Demo' },
+  'debt-demo-2': { name: 'Financiamento do Carro', creditor: 'Financeira Auto' },
+};
+
+// Built-in demo goal titles translated for PT-BR UI display (custom goals keep their stored title).
+const DEFAULT_GOAL_PT_BR: Record<string, string> = {
+  'goal-demo-1': 'Viagem de Aniversário à Praia',
+  'goal-demo-2': 'Máquina de Café Expresso (Desejo)',
+};
+
+/** Returns localized name/creditor for built-in demo debts while preserving custom debts. */
+export function getDebtDisplayLabels(
+  debt: { readonly id: string; readonly name: string; readonly creditor: string },
+  language: Language,
+): { readonly name: string; readonly creditor: string } {
+  if (language === 'pt-BR' && DEFAULT_DEBT_PT_BR[debt.id]) {
+    return DEFAULT_DEBT_PT_BR[debt.id] ?? { name: debt.name, creditor: debt.creditor };
+  }
+  return { name: debt.name, creditor: debt.creditor };
+}
+
+/** Returns localized title for built-in demo goals while preserving custom goals. */
+export function getGoalDisplayTitle(
+  goal: { readonly id: string; readonly title: string },
+  language: Language,
+): string {
+  if (language === 'pt-BR' && DEFAULT_GOAL_PT_BR[goal.id]) {
+    return DEFAULT_GOAL_PT_BR[goal.id] ?? goal.title;
+  }
+  return goal.title;
+}

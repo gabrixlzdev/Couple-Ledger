@@ -12,7 +12,11 @@ import {
   type Language,
   parseCurrencyToCents,
 } from '../formatters';
-import { type Translations } from '../i18n/translations';
+import {
+  getCategoryDisplayName,
+  getOwnerDisplayName,
+  type Translations,
+} from '../i18n/translations';
 
 interface TransactionsViewProps {
   readonly selectedMonth: string;
@@ -50,7 +54,7 @@ export function TransactionsView({
   const [ownerFilter, setOwnerFilter] = useState<string>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
 
-  const ownerMap = new Map(owners.map((o) => [o.id, o.name]));
+  const ownerMap = new Map(owners.map((o) => [o.id, getOwnerDisplayName(o, language)]));
   const categoryMap = new Map(categories.map((c) => [c.id, c]));
 
   // Keep form dropdown defaults valid if bootstrap finished loading after mount.
@@ -175,7 +179,7 @@ export function TransactionsView({
             >
               {categories.map((cat) => (
                 <option key={cat.id} value={cat.id}>
-                  {cat.name}
+                  {getCategoryDisplayName(cat, language)}
                 </option>
               ))}
             </select>
@@ -190,7 +194,7 @@ export function TransactionsView({
             >
               {owners.map((owner) => (
                 <option key={owner.id} value={owner.id}>
-                  {owner.name}
+                  {getOwnerDisplayName(owner, language)}
                 </option>
               ))}
             </select>
@@ -244,7 +248,7 @@ export function TransactionsView({
             <option value="all">{t.transactions.filterAllOwners}</option>
             {owners.map((owner) => (
               <option key={owner.id} value={owner.id}>
-                {owner.name}
+                {getOwnerDisplayName(owner, language)}
               </option>
             ))}
           </select>
@@ -257,7 +261,7 @@ export function TransactionsView({
             <option value="all">{t.transactions.filterAllCategories}</option>
             {categories.map((cat) => (
               <option key={cat.id} value={cat.id}>
-                {cat.name}
+                {getCategoryDisplayName(cat, language)}
               </option>
             ))}
           </select>
@@ -295,7 +299,7 @@ export function TransactionsView({
                         )}
                       </td>
                       <td className="py-2.5 pr-4 text-xs text-slate-300">
-                        {cat?.name ?? tx.categoryId}
+                        {cat ? getCategoryDisplayName(cat, language) : tx.categoryId}
                       </td>
                       <td className="py-2.5 pr-4 text-xs text-slate-300">
                         {ownerMap.get(tx.ownerId) ?? tx.ownerId}

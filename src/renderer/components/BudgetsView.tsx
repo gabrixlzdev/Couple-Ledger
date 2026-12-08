@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react';
 import type { CategoryDto, MonthlySummaryDto } from '../../preload/api.d.ts';
 import { formatCents, type Language, parseCurrencyToCents } from '../formatters';
-import { type Translations } from '../i18n/translations';
+import { getCategoryDisplayName, type Translations } from '../i18n/translations';
 
 interface BudgetsViewProps {
   readonly selectedMonth: string;
@@ -184,7 +184,9 @@ export function BudgetsView({
                       style={{ backgroundColor: category.color }}
                     />
                     <div>
-                      <p className="text-sm font-medium text-white">{category.name}</p>
+                      <p className="text-sm font-medium text-white">
+                        {getCategoryDisplayName(category, language)}
+                      </p>
                       <span className="text-xs text-slate-400">
                         {t.budgets.buckets[category.bucket]}
                       </span>

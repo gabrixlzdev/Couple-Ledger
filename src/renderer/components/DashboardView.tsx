@@ -11,7 +11,11 @@ import type {
   TransactionDto,
 } from '../../preload/api.d.ts';
 import { formatCents, type Language } from '../formatters';
-import { type Translations } from '../i18n/translations';
+import {
+  getCategoryDisplayName,
+  getOwnerDisplayName,
+  type Translations,
+} from '../i18n/translations';
 
 interface DashboardViewProps {
   readonly summary: MonthlySummaryDto | null;
@@ -54,18 +58,21 @@ export function DashboardView({
   const categoryChartData = [...categoryTotals.entries()].map(([categoryId, value]) => {
     const cat = categoryMap.get(categoryId);
     return {
-      name: cat?.name ?? categoryId,
+      name: cat ? getCategoryDisplayName(cat, language) : categoryId,
       value,
       color: cat?.color ?? '#64748b',
     };
   });
 
   // Map summary.expensesByOwner to labeled slices for the Owner Pie chart.
-  const ownerChartData = (summary?.expensesByOwner ?? []).map((entry, idx) => ({
-    name: ownerMap.get(entry.ownerId)?.name ?? entry.ownerId,
-    value: entry.totalCents,
-    color: OWNER_COLORS[idx % OWNER_COLORS.length] ?? '#10b981',
-  }));
+  const ownerChartData = (summary?.expensesByOwner ?? []).map((entry, idx) => {
+    const owner = ownerMap.get(entry.ownerId);
+    return {
+      name: owner ? getOwnerDisplayName(owner, language) : entry.ownerId,
+      value: entry.totalCents,
+      color: OWNER_COLORS[idx % OWNER_COLORS.length] ?? '#10b981',
+    };
+  });
 
   const budgets = summary?.categoryBudgets ?? [];
 
@@ -186,7 +193,8 @@ export function DashboardView({
         ) : (
           <div className="space-y-4">
             {budgets.map((budget) => {
-              const catName = categoryMap.get(budget.categoryId)?.name ?? budget.categoryId;
+              const cat = categoryMap.get(budget.categoryId);
+              const catName = cat ? getCategoryDisplayName(cat, language) : budget.categoryId;
               const pct =
                 budget.plannedCents > 0
                   ? Math.min(100, Math.round((budget.actualCents / budget.plannedCents) * 100))
