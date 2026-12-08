@@ -10,10 +10,11 @@ import { AddTransaction } from '../application/use-cases/AddTransaction';
 import { GetMonthlySummary } from '../application/use-cases/GetMonthlySummary';
 import { SimulateDebtPayoffUseCase } from '../application/use-cases/SimulateDebtPayoffUseCase';
 import { UpsertMonthlyBudget } from '../application/use-cases/UpsertMonthlyBudget';
-import { type Debt } from '../domain/entities/Debt';
+import { Debt } from '../domain/entities/Debt';
 import { type Goal } from '../domain/entities/Goal';
-import { type Owner } from '../domain/entities/Owner';
+import { Owner } from '../domain/entities/Owner';
 import { type Transaction } from '../domain/entities/Transaction';
+import { Money } from '../domain/value-objects/Money';
 import { seedDemoData } from '../infrastructure/database/seed';
 import { SqliteDebtRepository } from '../infrastructure/repositories/SqliteDebtRepository';
 import { SqliteGoalRepository } from '../infrastructure/repositories/SqliteGoalRepository';
@@ -259,6 +260,132 @@ export function registerIpcHandlers(db: Database.Database): void {
       };
     },
   );
+
+  // Validates and creates a new household debt record.
+  ipcMain.handle('debts:add', async (_event, payload: unknown): Promise<IpcResult<DebtDto>> => {
+    if (
+      !isRecord(payload) ||
+      typeof payload['name'] !== 'string' ||
+      typeof payload['creditor'] !== 'string' ||
+      typeof payload['ownerId'] !== 'string' ||
+      typeof payload['totalCents'] !== 'number' ||
+      typeof payload['remainingCents'] !== 'number' ||
+      typeof payload['interestBps'] !== 'number' ||
+      typeof payload['minimumPaymentCents'] !== 'number' ||
+      typeof payload['dueDay'] !== 'number'
+    ) {
+      return { ok: false, error: 'Invalid debt payload' };
+    }
+
+    if (
+      !Number.isInteger(payload['totalCents']) ||
+      !Number.isInteger(payload['remainingCents']) ||
+      !Number.isInteger(payload['minimumPaymentCents'])
+    ) {
+      return { ok: false, error: 'Debt amounts must be integer cents' };
+    }
+
+    const debtOrError = Debt.create({
+      id: `debt-${crypto.randomUUID()}`,
+      name: payload['name'],
+      creditor: payload['creditor'],
+      ownerId: payload['ownerId'],
+      total: Money.fromCents(payload['totalCents']),
+      remaining: Money.fromCents(payload['remainingCents']),
+      interestBps: payload['interestBps'],
+      minimumPayment: Money.fromCents(payload['minimumPaymentCents']),
+      dueDay: payload['dueDay'],
+    });
+    if (debtOrError.isLeft()) {
+      return { ok: false, error: debtOrError.value };
+    }
+
+    await debtRepo.save(debtOrError.value);
+    return { ok: true, data: toDebtDto(debtOrError.value) };
+  });
+
+  // Records a payment against an active debt via Debt.applyPayment.
+  ipcMain.handle(
+    'debts:recordPayment',
+    async (_event, payload: unknown): Promise<IpcResult<DebtDto>> => {
+      if (
+        !isRecord(payload) ||
+        typeof payload['id'] !== 'string' ||
+        typeof payload['amountCents'] !== 'number' ||
+        !Number.isInteger(payload['amountCents'])
+      ) {
+        return { ok: false, error: 'Invalid debt payment payload' };
+      }
+
+      const existing = await debtRepo.findById(payload['id']);
+      if (!existing) {
+        return { ok: false, error: 'Debt not found' };
+      }
+
+      const updatedOrError = existing.applyPayment(Money.fromCents(payload['amountCents']));
+      if (updatedOrError.isLeft()) {
+        return { ok: false, error: updatedOrError.value };
+      }
+
+      await debtRepo.save(updatedOrError.value);
+      return { ok: true, data: toDebtDto(updatedOrError.value) };
+    },
+  );
+
+  // Deletes a debt record by id.
+  ipcMain.handle('debts:delete', async (_event, id: unknown): Promise<IpcResult<void>> => {
+    if (typeof id !== 'string' || id.trim() === '') {
+      return { ok: false, error: 'Debt id must be a non-empty string' };
+    }
+
+    await debtRepo.deleteById(id.trim());
+    return { ok: true, data: undefined };
+  });
+
+  // Updates an existing household owner's display name and default split basis points.
+  ipcMain.handle(
+    'owners:update',
+    async (_event, payload: unknown): Promise<IpcResult<OwnerDto>> => {
+      if (
+        !isRecord(payload) ||
+        typeof payload['id'] !== 'string' ||
+        typeof payload['name'] !== 'string' ||
+        typeof payload['defaultSplitBps'] !== 'number'
+      ) {
+        return { ok: false, error: 'Invalid owner update payload' };
+      }
+
+      const existing = await ownerRepo.findById(payload['id']);
+      if (!existing) {
+        return { ok: false, error: 'Owner not found' };
+      }
+
+      const updatedOrError = Owner.create({
+        id: existing.id,
+        name: payload['name'],
+        kind: existing.kind,
+        defaultSplitBps: payload['defaultSplitBps'],
+      });
+      if (updatedOrError.isLeft()) {
+        return { ok: false, error: updatedOrError.value };
+      }
+
+      await ownerRepo.save(updatedOrError.value);
+      return { ok: true, data: toOwnerDto(updatedOrError.value) };
+    },
+  );
+
+  // Clears all transactions, monthly budgets, debts, and goals while preserving owners & categories.
+  ipcMain.handle('app:clearLedgerData', (): IpcResult<void> => {
+    const clearAll = db.transaction(() => {
+      db.prepare('DELETE FROM transactions').run();
+      db.prepare('DELETE FROM monthly_budgets').run();
+      db.prepare('DELETE FROM debts').run();
+      db.prepare('DELETE FROM goals').run();
+    });
+    clearAll();
+    return { ok: true, data: undefined };
+  });
 
   // Seeds fictitious demo data on demand.
   ipcMain.handle('app:seedDemoData', async (): Promise<IpcResult<void>> => {

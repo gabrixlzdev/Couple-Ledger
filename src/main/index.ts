@@ -9,8 +9,9 @@ import type Database from 'better-sqlite3';
 import { app, BrowserWindow } from 'electron';
 import { openDatabase } from '../infrastructure/database/connection';
 import { runMigrations } from '../infrastructure/database/migrate';
-import { seedDemoData } from '../infrastructure/database/seed';
+import { seedDefaultOwnersAndCategories, seedDemoData } from '../infrastructure/database/seed';
 import { SqliteOwnerRepository } from '../infrastructure/repositories/SqliteOwnerRepository';
+import { loadAppEnvConfig } from './envConfig';
 import { registerIpcHandlers } from './ipcHandlers';
 
 // Resolve current directory path in ES Modules (equivalent to __dirname in CommonJS).
@@ -19,20 +20,35 @@ const currentDir = path.dirname(fileURLToPath(import.meta.url));
 let db: Database.Database | null = null;
 
 /**
- * Opens ledger.db in Electron's OS userData directory (safe from Git & .exe updates),
- * applies pending SQL migrations, and seeds fictitious demo data if the DB is empty.
+ * Opens ledger.db in Electron's OS userData directory (or COUPLE_DB_PATH from .env),
+ * applies pending SQL migrations, and initializes owners/categories (plus optional demo data).
  */
 async function initializeDatabase(): Promise<Database.Database> {
-  const dbPath = path.join(app.getPath('userData'), 'couple-ledger.db');
+  const userDataDir = app.getPath('userData');
+  const envConfig = loadAppEnvConfig([
+    path.join(process.cwd(), '.env'),
+    path.join(userDataDir, '.env'),
+  ]);
+
+  const dbPath = envConfig.customDbPath ?? path.join(userDataDir, 'couple-ledger.db');
   const migrationsDir = path.join(currentDir, 'migrations');
 
   const database = openDatabase(dbPath);
   runMigrations(database, migrationsDir);
 
-  // First-run convenience: seed fictitious demo data when no owners exist yet.
+  // First-run setup: seed full demo data or clean personal owners/categories based on .env.
   const owners = await new SqliteOwnerRepository(database).listAll();
   if (owners.length === 0) {
-    await seedDemoData(database);
+    const ownerOptions = {
+      partnerAName: envConfig.partnerAName,
+      partnerBName: envConfig.partnerBName,
+      sharedSplitBps: envConfig.sharedSplitBps,
+    };
+    if (envConfig.seedDemo) {
+      await seedDemoData(database, ownerOptions);
+    } else {
+      await seedDefaultOwnersAndCategories(database, ownerOptions);
+    }
   }
 
   return database;

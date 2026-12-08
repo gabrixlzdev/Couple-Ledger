@@ -103,6 +103,28 @@ export interface SimulatePayoffRequest {
   readonly strategy: 'snowball' | 'avalanche';
 }
 
+export interface UpdateOwnerRequest {
+  readonly id: string;
+  readonly name: string;
+  readonly defaultSplitBps: number;
+}
+
+export interface AddDebtRequest {
+  readonly name: string;
+  readonly creditor: string;
+  readonly ownerId: string;
+  readonly totalCents: number;
+  readonly remainingCents: number;
+  readonly interestBps: number;
+  readonly minimumPaymentCents: number;
+  readonly dueDay: number;
+}
+
+export interface RecordDebtPaymentRequest {
+  readonly id: string;
+  readonly amountCents: number;
+}
+
 export interface PayoffSimulationDto {
   readonly strategy: 'snowball' | 'avalanche';
   readonly monthsToPayoff: number;
@@ -128,6 +150,16 @@ export interface CoupleLedgerApi {
   upsertMonthlyBudget: (input: UpsertBudgetRequest) => Promise<IpcResult<void>>;
   /** Runs the Snowball or Avalanche debt payoff simulation on active debts. */
   simulateDebtPayoff: (input: SimulatePayoffRequest) => Promise<IpcResult<PayoffSimulationDto>>;
+  /** Creates a new household debt record. */
+  addDebt: (input: AddDebtRequest) => Promise<IpcResult<DebtDto>>;
+  /** Records a payment toward an active debt, automatically marking it paid off at zero. */
+  recordDebtPayment: (input: RecordDebtPaymentRequest) => Promise<IpcResult<DebtDto>>;
+  /** Deletes a debt record by id. */
+  deleteDebt: (id: string) => Promise<IpcResult<void>>;
+  /** Updates an existing household owner's display name or default split basis points. */
+  updateOwner: (input: UpdateOwnerRequest) => Promise<IpcResult<OwnerDto>>;
+  /** Clears transactions, budgets, debts, and goals while keeping owners and categories. */
+  clearLedgerData: () => Promise<IpcResult<void>>;
   /** Seeds realistic fictitious demo data idempotently. */
   seedDemoData: () => Promise<IpcResult<void>>;
 }

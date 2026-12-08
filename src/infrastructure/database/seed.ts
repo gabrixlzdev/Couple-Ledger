@@ -25,22 +25,34 @@ function unwrap<T>(result: { isLeft(): boolean; value: T | string }): T {
   return result.value as T;
 }
 
-/**
- * Populates a migrated SQLite database with realistic fictitious couple finance data.
- */
-export async function seedDemoData(db: Database.Database): Promise<void> {
-  const ownerRepo = new SqliteOwnerRepository(db);
-  const txRepo = new SqliteTransactionRepository(db);
-  const budgetRepo = new SqliteMonthlyBudgetRepository(db);
-  const debtRepo = new SqliteDebtRepository(db);
-  const goalRepo = new SqliteGoalRepository(db);
+export interface SeedOwnerOptions {
+  readonly partnerAName?: string;
+  readonly partnerBName?: string;
+  readonly sharedSplitBps?: number;
+}
 
-  // 1. Seed household owners (Partner A, Partner B, Shared 50/50).
+/**
+ * Seeds only the 3 household owners and 6 default categories (no demo transactions, debts, or goals).
+ * Used when starting a clean personal database with COUPLE_SEED_DEMO=false.
+ */
+export async function seedDefaultOwnersAndCategories(
+  db: Database.Database,
+  options: SeedOwnerOptions = {},
+): Promise<void> {
+  const ownerRepo = new SqliteOwnerRepository(db);
+  const partnerAName = options.partnerAName?.trim() || 'Partner A';
+  const partnerBName = options.partnerBName?.trim() || 'Partner B';
+  const sharedSplitBps = options.sharedSplitBps ?? 5000;
+  const partnerAPct = Math.round(sharedSplitBps / 100);
+  const sharedLabel =
+    sharedSplitBps === 5000 ? 'Shared (50/50)' : `Shared (${partnerAPct}/${100 - partnerAPct})`;
+
+  // 1. Seed household owners (Partner A, Partner B, Shared).
   const owners = [
     unwrap(
       Owner.create({
         id: 'owner-partner-a',
-        name: 'Partner A',
+        name: partnerAName,
         kind: 'partner',
         defaultSplitBps: 10000,
       }),
@@ -48,7 +60,7 @@ export async function seedDemoData(db: Database.Database): Promise<void> {
     unwrap(
       Owner.create({
         id: 'owner-partner-b',
-        name: 'Partner B',
+        name: partnerBName,
         kind: 'partner',
         defaultSplitBps: 10000,
       }),
@@ -56,9 +68,9 @@ export async function seedDemoData(db: Database.Database): Promise<void> {
     unwrap(
       Owner.create({
         id: 'owner-shared',
-        name: 'Shared (50/50)',
+        name: sharedLabel,
         kind: 'shared',
-        defaultSplitBps: 5000,
+        defaultSplitBps: sharedSplitBps,
       }),
     ),
   ];
@@ -92,6 +104,21 @@ export async function seedDemoData(db: Database.Database): Promise<void> {
     }
   });
   insertCategories();
+}
+
+/**
+ * Populates a migrated SQLite database with realistic fictitious couple finance data.
+ */
+export async function seedDemoData(
+  db: Database.Database,
+  options: SeedOwnerOptions = {},
+): Promise<void> {
+  await seedDefaultOwnersAndCategories(db, options);
+
+  const txRepo = new SqliteTransactionRepository(db);
+  const budgetRepo = new SqliteMonthlyBudgetRepository(db);
+  const debtRepo = new SqliteDebtRepository(db);
+  const goalRepo = new SqliteGoalRepository(db);
 
   // 3. Seed December 2026 category budgets.
   const budgets = [

@@ -31,6 +31,21 @@ const api: CoupleLedgerApi = {
   // Runs Snowball or Avalanche debt payoff simulation on active debts.
   simulateDebtPayoff: (input) => ipcRenderer.invoke('debts:simulatePayoff', input),
 
+  // Creates a new household debt record.
+  addDebt: (input) => ipcRenderer.invoke('debts:add', input),
+
+  // Applies a payment to an active debt (immutable Domain rule).
+  recordDebtPayment: (input) => ipcRenderer.invoke('debts:recordPayment', input),
+
+  // Deletes a debt by id.
+  deleteDebt: (id) => ipcRenderer.invoke('debts:delete', id),
+
+  // Updates a household partner or shared profile's name and default split.
+  updateOwner: (input) => ipcRenderer.invoke('owners:update', input),
+
+  // Clears ledger entries (transactions, budgets, debts, goals) for a clean personal start.
+  clearLedgerData: () => ipcRenderer.invoke('app:clearLedgerData'),
+
   // Seeds realistic fictitious demo data idempotently.
   seedDemoData: () => ipcRenderer.invoke('app:seedDemoData'),
 };

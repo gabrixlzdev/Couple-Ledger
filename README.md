@@ -4,7 +4,7 @@
 
 A local-first Windows desktop application (`.exe`) for two partners to plan monthly budgets, split shared household expenses, project credit card installments, and simulate debt payoff strategies.
 
-> **Status:** **v1.0.1 Active Development (Polish & Personalization Pass)** — All 5 interactive desktop screens are live with `EN`/`PT-BR` localization (including built-in categories, owners, demo debts & goals) and SQLite persistence (`23` test files, `101` passing tests). See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full milestone breakdown.
+> **Status:** **v1.0.2 Active Development (Personalization & CRUD Pass)** — All 6 interactive desktop screens (including `.env` personalization & Household Settings) are live with `EN`/`PT-BR` localization and SQLite persistence (`24` test files, `103` passing tests). See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full milestone breakdown.
 
 ---
 

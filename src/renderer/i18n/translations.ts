@@ -13,6 +13,7 @@ export interface Translations {
     readonly budgets: string;
     readonly debts: string;
     readonly goals: string;
+    readonly settings: string;
   };
   readonly topbar: {
     readonly monthLabel: string;
@@ -122,6 +123,27 @@ export interface Translations {
       readonly low: string;
     };
   };
+  readonly settings: {
+    readonly title: string;
+    readonly subtitle: string;
+    readonly profilesTitle: string;
+    readonly profilesSubtitle: string;
+    readonly nameLabel: string;
+    readonly splitLabel: string;
+    readonly saveButton: string;
+    readonly saving: string;
+    readonly saved: string;
+    readonly invalidSplit: string;
+    readonly dataTitle: string;
+    readonly dataSubtitle: string;
+    readonly clearButton: string;
+    readonly confirmClearButton: string;
+    readonly cancelButton: string;
+    readonly clearSuccess: string;
+    readonly seedButton: string;
+    readonly seedSuccess: string;
+    readonly envHint: string;
+  };
   readonly status: {
     readonly loading: string;
     readonly browserPreview: string;
@@ -141,6 +163,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       budgets: 'Monthly Plan',
       debts: 'Debts',
       goals: 'Goals & Wishlist',
+      settings: 'Settings',
     },
     topbar: {
       monthLabel: 'Month',
@@ -251,6 +274,29 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         low: 'Low priority',
       },
     },
+    settings: {
+      title: 'Household Settings',
+      subtitle: 'Personalize partner profiles, shared split ratio, and local database data.',
+      profilesTitle: 'Partner & Shared Profiles',
+      profilesSubtitle: 'Rename partners or adjust the default shared split percentage (1–99%).',
+      nameLabel: 'Display Name',
+      splitLabel: 'Partner A Share (%)',
+      saveButton: 'Save',
+      saving: 'Saving...',
+      saved: 'Saved',
+      invalidSplit: 'Shared split percentage must be a whole number between 1 and 99.',
+      dataTitle: 'Local Database Management',
+      dataSubtitle:
+        'Start fresh by removing fictitious demo entries, or reload demo data for testing.',
+      clearButton: 'Clear All Ledger Entries (Start Fresh)',
+      confirmClearButton: 'Confirm Clear (Keep Owners & Categories)',
+      cancelButton: 'Cancel',
+      clearSuccess: 'All transactions, budgets, debts, and goals were cleared.',
+      seedButton: 'Load Fictitious Demo Data',
+      seedSuccess: 'Fictitious demo data loaded.',
+      envHint:
+        'Tip: You can also configure startup defaults using a local .env file (see .env.example).',
+    },
     status: {
       loading: 'Loading monthly data from SQLite...',
       browserPreview: 'Browser Preview Mode — run `npm run dev` to connect SQLite via Electron.',
@@ -268,6 +314,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       budgets: 'Plano Mensal',
       debts: 'Dívidas',
       goals: 'Metas e Desejos',
+      settings: 'Configurações',
     },
     topbar: {
       monthLabel: 'Mês',
@@ -377,6 +424,30 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         medium: 'Média prioridade',
         low: 'Baixa prioridade',
       },
+    },
+    settings: {
+      title: 'Configurações da Casa',
+      subtitle: 'Personalize os nomes do casal, a divisão padrão e os dados do banco local.',
+      profilesTitle: 'Perfis do Casal e Compartilhado',
+      profilesSubtitle:
+        'Renomeie os parceiros ou ajuste a porcentagem padrão da divisão compartilhada (1–99%).',
+      nameLabel: 'Nome de Exibição',
+      splitLabel: 'Parte do Parceiro A (%)',
+      saveButton: 'Salvar',
+      saving: 'Salvando...',
+      saved: 'Salvo',
+      invalidSplit: 'A porcentagem compartilhada deve ser um número inteiro entre 1 e 99.',
+      dataTitle: 'Gerenciamento do Banco Local',
+      dataSubtitle:
+        'Comece do zero removendo os dados fictícios de demonstração ou recarregue o demo para testes.',
+      clearButton: 'Limpar Lançamentos (Começar do Zero)',
+      confirmClearButton: 'Confirmar Limpeza (Manter Perfis e Categorias)',
+      cancelButton: 'Cancelar',
+      clearSuccess: 'Todas as transações, orçamentos, dívidas e metas foram limpos.',
+      seedButton: 'Carregar Dados Fictícios de Demo',
+      seedSuccess: 'Dados fictícios de demonstração carregados.',
+      envHint:
+        'Dica: você também pode definir padrões iniciais via arquivo .env local (veja .env.example).',
     },
     status: {
       loading: 'Carregando dados mensais do SQLite...',

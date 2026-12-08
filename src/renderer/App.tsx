@@ -8,11 +8,12 @@ import { BudgetsView } from './components/BudgetsView';
 import { DashboardView } from './components/DashboardView';
 import { DebtsView } from './components/DebtsView';
 import { GoalsView } from './components/GoalsView';
+import { SettingsView } from './components/SettingsView';
 import { TransactionsView } from './components/TransactionsView';
 import { type DateFormat, formatIsoDate, type Language } from './formatters';
 import { TRANSLATIONS } from './i18n/translations';
 
-type TabId = 'dashboard' | 'transactions' | 'budgets' | 'debts' | 'goals';
+type TabId = 'dashboard' | 'transactions' | 'budgets' | 'debts' | 'goals' | 'settings';
 
 export function App() {
   // UI state: active sidebar tab, user display preferences, and selected YYYY-MM month.
@@ -31,8 +32,8 @@ export function App() {
   // Pick the active language dictionary ('en' or 'pt-BR').
   const t = TRANSLATIONS[language];
 
-  // Fetch initial owners, categories, debts, and goals once when the app mounts.
-  useEffect(() => {
+  // Reusable loader for bootstrap reference data (owners, categories, debts, goals).
+  const refreshBootstrapData = useCallback(() => {
     if (!window.api) {
       setLoading(false);
       return;
@@ -46,6 +47,11 @@ export function App() {
       }
     });
   }, []);
+
+  // Fetch initial owners, categories, debts, and goals once when the app mounts.
+  useEffect(() => {
+    refreshBootstrapData();
+  }, [refreshBootstrapData]);
 
   // Reusable loader for the active month's summary and transactions.
   const refreshMonthData = useCallback(() => {
@@ -81,12 +87,18 @@ export function App() {
     refreshMonthData();
   }, [refreshMonthData]);
 
+  const refreshAllData = useCallback(() => {
+    refreshBootstrapData();
+    refreshMonthData();
+  }, [refreshBootstrapData, refreshMonthData]);
+
   const navItems: { id: TabId; label: string }[] = [
     { id: 'dashboard', label: t.nav.dashboard },
     { id: 'transactions', label: t.nav.transactions },
     { id: 'budgets', label: t.nav.budgets },
     { id: 'debts', label: t.nav.debts },
     { id: 'goals', label: t.nav.goals },
+    { id: 'settings', label: t.nav.settings },
   ];
 
   return (
@@ -248,13 +260,15 @@ export function App() {
               language={language}
               t={t}
             />
-          ) : (
+          ) : activeTab === 'goals' ? (
             <GoalsView
               goals={bootstrap?.goals ?? []}
               owners={bootstrap?.owners ?? []}
               language={language}
               t={t}
             />
+          ) : (
+            <SettingsView owners={bootstrap?.owners ?? []} t={t} onFullRefresh={refreshAllData} />
           )}
         </main>
       </div>
