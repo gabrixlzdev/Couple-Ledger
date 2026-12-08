@@ -95,11 +95,11 @@
 
 ---
 
-## 5. SQLite Schema (`001_initial_schema.sql` & `002_recurring_templates.sql`)
+## 5. SQLite Schema (`001_initial_schema.sql`, `002_recurring_templates.sql`, `003_import_fingerprint.sql`)
 
 - `owners`: `id`, `name`, `kind` (`partner` | `shared`), `default_split_bps`
 - `categories`: `id`, `name`, `type` (`income` | `expense`), `bucket` (`needs` | `wants` | `savings`), `color`
-- `transactions`: `id`, `description`, `amount_cents`, `type`, `category_id`, `owner_id`, `occurred_on`, `installment_group_id`, `installment_number`, `total_installments`, `created_at`
+- `transactions`: `id`, `description`, `amount_cents`, `type`, `category_id`, `owner_id`, `occurred_on`, `installment_group_id`, `installment_number`, `total_installments`, `import_fingerprint`, `created_at`
 - `monthly_budgets`: `id`, `month` (`YYYY-MM`), `category_id`, `planned_cents` (unique on `(month, category_id)`)
 - `debts`: `id`, `name`, `creditor`, `total_cents`, `remaining_cents`, `interest_bps`, `minimum_payment_cents`, `due_day`, `owner_id`, `status` (`active` | `paid_off`)
 - `goals`: `id`, `title`, `owner_id`, `target_cents`, `saved_cents`, `priority` (`low` | `medium` | `high`), `target_month` (`YYYY-MM`, nullable), `status` (`planned` | `completed`)

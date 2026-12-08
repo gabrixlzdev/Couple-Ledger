@@ -194,6 +194,40 @@ export interface CashflowMonthDto {
   readonly netCents: number;
 }
 
+export interface StatementPreviewRowDto {
+  readonly occurredOn: string;
+  readonly description: string;
+  readonly amountCents: number;
+  readonly type: 'income' | 'expense';
+  readonly installment?: {
+    readonly number: number;
+    readonly total: number;
+  };
+  readonly fingerprint: string;
+  readonly isDuplicate: boolean;
+  readonly duplicateReason?: 'exact_fingerprint' | 'same_date_amount' | 'installment_match';
+  readonly suggestedCategoryId: string;
+}
+
+export interface StatementPreviewDto {
+  readonly fileName: string;
+  readonly items: readonly StatementPreviewRowDto[];
+}
+
+export interface CommitStatementRowRequest {
+  readonly occurredOn: string;
+  readonly description: string;
+  readonly amountCents: number;
+  readonly type: 'income' | 'expense';
+  readonly categoryId: string;
+  readonly ownerId: string;
+  readonly installment?: {
+    readonly number: number;
+    readonly total: number;
+  };
+  readonly fingerprint: string;
+}
+
 export interface PayoffSimulationDto {
   readonly strategy: 'snowball' | 'avalanche';
   readonly monthsToPayoff: number;
@@ -263,6 +297,12 @@ export interface CoupleLedgerApi {
   importBackupJson: () => Promise<IpcResult<boolean>>;
   /** Exports a single month's transactions to an Excel-compatible UTF-8 CSV file. */
   exportTransactionsCsv: (yearMonth: string) => Promise<IpcResult<string | null>>;
+  /** Opens a PDF/CSV bank statement, parses rows, and flags duplicates/installments for preview. */
+  previewBankStatementImport: () => Promise<IpcResult<StatementPreviewDto | null>>;
+  /** Commits user-reviewed statement rows atomically into SQLite with import fingerprints. */
+  commitBankStatementImport: (
+    items: readonly CommitStatementRowRequest[],
+  ) => Promise<IpcResult<number>>;
 }
 
 declare global {

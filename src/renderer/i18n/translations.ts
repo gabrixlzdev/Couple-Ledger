@@ -77,6 +77,14 @@ export interface Translations {
     readonly recurringAppliedNotice: string;
     readonly exportCsvButton: string;
     readonly exportCsvSuccess: string;
+    readonly importStatementButton: string;
+    readonly importModalTitle: string;
+    readonly importNewBadge: string;
+    readonly importDuplicateBadge: string;
+    readonly importInstallmentDupBadge: string;
+    readonly importEmpty: string;
+    readonly importConfirmButton: string;
+    readonly importSuccessNotice: string;
   };
   readonly budgets: {
     readonly title: string;
@@ -294,6 +302,14 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       recurringAppliedNotice: 'Applied recurring entries to this month',
       exportCsvButton: 'Export CSV',
       exportCsvSuccess: 'CSV exported to',
+      importStatementButton: 'Import Statement (PDF / CSV)',
+      importModalTitle: 'Review Bank Statement Import',
+      importNewBadge: 'New',
+      importDuplicateBadge: 'Duplicate',
+      importInstallmentDupBadge: 'Installment Exists',
+      importEmpty: 'No transaction lines were recognized in this file.',
+      importConfirmButton: 'Import Selected',
+      importSuccessNotice: 'Imported transactions from bank statement',
     },
     budgets: {
       title: 'Monthly Category Budgets',
@@ -514,6 +530,14 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       recurringAppliedNotice: 'Lançamentos recorrentes aplicados a este mês',
       exportCsvButton: 'Exportar CSV',
       exportCsvSuccess: 'CSV exportado para',
+      importStatementButton: 'Importar Extrato (PDF / CSV)',
+      importModalTitle: 'Revisar Importação do Extrato',
+      importNewBadge: 'Novo',
+      importDuplicateBadge: 'Duplicado',
+      importInstallmentDupBadge: 'Parcela já lançada',
+      importEmpty: 'Nenhuma transação foi reconhecida neste arquivo.',
+      importConfirmButton: 'Importar Selecionados',
+      importSuccessNotice: 'Transações importadas do extrato bancário',
     },
     budgets: {
       title: 'Orçamento Mensal por Categoria',

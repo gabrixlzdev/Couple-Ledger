@@ -5,6 +5,7 @@
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import path from 'node:path';
 import type Database from 'better-sqlite3';
 import { dialog, ipcMain } from 'electron';
 import { AddTransaction } from '../application/use-cases/AddTransaction';
@@ -16,8 +17,15 @@ import { Goal } from '../domain/entities/Goal';
 import { Owner } from '../domain/entities/Owner';
 import { Transaction } from '../domain/entities/Transaction';
 import { calculateCoupleSettlement } from '../domain/services/calculateCoupleSettlement';
+import {
+  type ExistingTransactionSummary,
+  markStatementDuplicates,
+  parseBankCsv,
+  parseBankPdfText,
+} from '../domain/services/parseBankStatement';
 import { Money } from '../domain/value-objects/Money';
 import { seedDemoData } from '../infrastructure/database/seed';
+import { extractPdfTextFromFile } from '../infrastructure/importers/extractPdfText';
 import { SqliteDebtRepository } from '../infrastructure/repositories/SqliteDebtRepository';
 import { SqliteGoalRepository } from '../infrastructure/repositories/SqliteGoalRepository';
 import { SqliteMonthlyBudgetRepository } from '../infrastructure/repositories/SqliteMonthlyBudgetRepository';
@@ -34,6 +42,7 @@ import type {
   OwnerDto,
   PayoffSimulationDto,
   RecurringTemplateDto,
+  StatementPreviewDto,
   TransactionDto,
 } from '../preload/api.d.ts';
 
@@ -1039,4 +1048,157 @@ export function registerIpcHandlers(db: Database.Database): void {
       return { ok: true, data: filePath };
     },
   );
+
+  // Opens a bank statement (.pdf or .csv), parses rows, and marks duplicates/installments.
+  ipcMain.handle(
+    'statements:previewImport',
+    async (): Promise<IpcResult<StatementPreviewDto | null>> => {
+      const { canceled, filePaths } = await dialog.showOpenDialog({
+        title: 'Import Bank Statement (PDF or CSV)',
+        properties: ['openFile'],
+        filters: [{ name: 'Bank Statement (PDF / CSV)', extensions: ['pdf', 'csv'] }],
+      });
+      if (canceled || !filePaths[0]) {
+        return { ok: true, data: null };
+      }
+
+      const filePath = filePaths[0];
+      const ext = path.extname(filePath).toLowerCase();
+      const fallbackYear = new Date().getFullYear();
+
+      try {
+        const parsedRows =
+          ext === '.pdf'
+            ? parseBankPdfText(await extractPdfTextFromFile(filePath), fallbackYear)
+            : parseBankCsv(fs.readFileSync(filePath, 'utf-8'), fallbackYear);
+
+        const rawExisting = db
+          .prepare(
+            `SELECT occurred_on, description, amount_cents, type,
+                    installment_number, total_installments, import_fingerprint
+             FROM transactions`,
+          )
+          .all() as {
+          occurred_on: string;
+          description: string;
+          amount_cents: number;
+          type: 'income' | 'expense';
+          installment_number: number | null;
+          total_installments: number | null;
+          import_fingerprint: string | null;
+        }[];
+
+        const existingTxs: ExistingTransactionSummary[] = rawExisting.map((r) => ({
+          occurredOn: r.occurred_on,
+          description: r.description,
+          amountCents: r.amount_cents,
+          type: r.type,
+          installment:
+            r.installment_number !== null && r.total_installments !== null
+              ? { number: r.installment_number, total: r.total_installments }
+              : undefined,
+          importFingerprint: r.import_fingerprint,
+        }));
+
+        const categories = db
+          .prepare('SELECT id, name, type FROM categories ORDER BY name ASC')
+          .all() as { id: string; name: string; type: 'income' | 'expense' }[];
+
+        const items = markStatementDuplicates(parsedRows, existingTxs, categories);
+        return {
+          ok: true,
+          data: {
+            fileName: path.basename(filePath),
+            items,
+          },
+        };
+      } catch (error) {
+        return {
+          ok: false,
+          error: error instanceof Error ? error.message : 'Failed to parse bank statement',
+        };
+      }
+    },
+  );
+
+  // Commits user-reviewed statement rows atomically into SQLite with import fingerprints.
+  ipcMain.handle('statements:commitImport', (_event, payload: unknown): IpcResult<number> => {
+    if (!Array.isArray(payload)) {
+      return { ok: false, error: 'Import payload must be an array of rows' };
+    }
+
+    const validatedRows: {
+      tx: Transaction;
+      fingerprint: string;
+    }[] = [];
+
+    for (const item of payload) {
+      if (
+        !isRecord(item) ||
+        typeof item['occurredOn'] !== 'string' ||
+        typeof item['description'] !== 'string' ||
+        typeof item['amountCents'] !== 'number' ||
+        !Number.isInteger(item['amountCents']) ||
+        (item['type'] !== 'income' && item['type'] !== 'expense') ||
+        typeof item['categoryId'] !== 'string' ||
+        typeof item['ownerId'] !== 'string' ||
+        typeof item['fingerprint'] !== 'string'
+      ) {
+        return { ok: false, error: 'Invalid statement import row payload' };
+      }
+
+      const inst = isRecord(item['installment'])
+        ? {
+            groupId: `imp-grp-${crypto.randomUUID()}`,
+            number: Number(item['installment']['number']),
+            total: Number(item['installment']['total']),
+          }
+        : undefined;
+
+      const txOrError = Transaction.create({
+        id: `tx-imp-${crypto.randomUUID()}`,
+        description: item['description'],
+        amount: Money.fromCents(item['amountCents']),
+        type: item['type'],
+        categoryId: item['categoryId'],
+        ownerId: item['ownerId'],
+        occurredOn: item['occurredOn'],
+        installment: inst,
+      });
+
+      if (txOrError.isLeft()) {
+        return { ok: false, error: txOrError.value };
+      }
+
+      validatedRows.push({ tx: txOrError.value, fingerprint: item['fingerprint'] });
+    }
+
+    const insertStmt = db.prepare(`
+      INSERT INTO transactions (
+        id, description, amount_cents, type, category_id, owner_id,
+        occurred_on, installment_group_id, installment_number, total_installments, import_fingerprint
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+
+    const insertAll = db.transaction(() => {
+      for (const { tx, fingerprint } of validatedRows) {
+        insertStmt.run(
+          tx.id,
+          tx.description,
+          tx.amount.cents,
+          tx.type,
+          tx.categoryId,
+          tx.ownerId,
+          tx.occurredOn,
+          tx.installment?.groupId ?? null,
+          tx.installment?.number ?? null,
+          tx.installment?.total ?? null,
+          fingerprint,
+        );
+      }
+    });
+
+    insertAll();
+    return { ok: true, data: validatedRows.length };
+  });
 }

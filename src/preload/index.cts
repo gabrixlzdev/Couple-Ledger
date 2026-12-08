@@ -85,6 +85,10 @@ const api: CoupleLedgerApi = {
   exportBackupJson: () => ipcRenderer.invoke('app:exportBackupJson'),
   importBackupJson: () => ipcRenderer.invoke('app:importBackupJson'),
   exportTransactionsCsv: (yearMonth) => ipcRenderer.invoke('transactions:exportCsv', yearMonth),
+
+  // Universal bank statement PDF/CSV import (preview with deduplication + atomic commit).
+  previewBankStatementImport: () => ipcRenderer.invoke('statements:previewImport'),
+  commitBankStatementImport: (items) => ipcRenderer.invoke('statements:commitImport', items),
 };
 
 // Safely attach our narrow API object onto window.api across the isolated context boundary.

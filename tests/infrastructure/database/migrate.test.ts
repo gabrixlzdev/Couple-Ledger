@@ -20,7 +20,11 @@ describe('SQLite Database & Migrations', () => {
 
     // First run applies all SQL schema migrations in order.
     const firstRun = runMigrations(db);
-    expect(firstRun).toEqual(['001_initial_schema.sql', '002_recurring_templates.sql']);
+    expect(firstRun).toEqual([
+      '001_initial_schema.sql',
+      '002_recurring_templates.sql',
+      '003_import_fingerprint.sql',
+    ]);
 
     // Verify all domain tables plus schema_migrations exist.
     const tables = db

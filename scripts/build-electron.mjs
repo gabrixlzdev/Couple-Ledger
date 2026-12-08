@@ -6,8 +6,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { build } from 'vite';
 
-// Keep Electron, native SQLite addon, and Node.js built-ins external (loaded at runtime).
-const EXTERNAL_MODULES = ['electron', 'better-sqlite3', /^node:/];
+// Keep Electron, native SQLite addon, unpdf, and Node.js built-ins external (loaded at runtime).
+const EXTERNAL_MODULES = ['electron', 'better-sqlite3', 'unpdf', /^node:/];
 
 async function buildElectron() {
   // 1. Bundle Electron Main process -> dist-electron/main/index.js (ESM)

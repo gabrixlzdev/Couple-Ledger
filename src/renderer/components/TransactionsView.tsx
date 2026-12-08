@@ -8,6 +8,7 @@ import type {
   CategoryDto,
   OwnerDto,
   RecurringTemplateDto,
+  StatementPreviewDto,
   TransactionDto,
 } from '../../preload/api.d.ts';
 import {
@@ -22,6 +23,7 @@ import {
   getOwnerDisplayName,
   type Translations,
 } from '../i18n/translations';
+import { ImportStatementModal } from './ImportStatementModal';
 
 interface TransactionsViewProps {
   readonly selectedMonth: string;
@@ -71,6 +73,8 @@ export function TransactionsView({
   const [recDay, setRecDay] = useState<number>(5);
   const [recNotice, setRecNotice] = useState<string | null>(null);
   const [applyingRec, setApplyingRec] = useState<boolean>(false);
+  const [importPreview, setImportPreview] = useState<StatementPreviewDto | null>(null);
+  const [loadingImport, setLoadingImport] = useState<boolean>(false);
 
   useEffect(() => {
     if (!window.api) return;
@@ -243,6 +247,24 @@ export function TransactionsView({
     }
   }
 
+  // Opens native PDF/CSV file picker and loads deduplicated preview rows.
+  async function handleOpenImport(): Promise<void> {
+    if (!window.api) return;
+    setFormError(null);
+    setRecNotice(null);
+    setLoadingImport(true);
+    const res = await window.api.previewBankStatementImport();
+    setLoadingImport(false);
+
+    if (!res.ok) {
+      setFormError(res.error);
+      return;
+    }
+    if (res.data) {
+      setImportPreview(res.data);
+    }
+  }
+
   const normalizedSearch = searchQuery.trim().toLowerCase();
   const filtered = transactions.filter((tx) => {
     if (ownerFilter !== 'all' && tx.ownerId !== ownerFilter) return false;
@@ -255,7 +277,34 @@ export function TransactionsView({
 
   return (
     <section className="space-y-6">
-      <h2 className="text-xl font-semibold text-white">{t.nav.transactions}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-xl font-semibold text-white">{t.nav.transactions}</h2>
+        <button
+          type="button"
+          disabled={loadingImport}
+          onClick={() => void handleOpenImport()}
+          className="rounded-lg bg-violet-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-violet-500 disabled:opacity-50"
+        >
+          {t.transactions.importStatementButton}
+        </button>
+      </div>
+
+      {importPreview && (
+        <ImportStatementModal
+          preview={importPreview}
+          owners={owners}
+          categories={categories}
+          language={language}
+          dateFormat={dateFormat}
+          t={t}
+          onClose={() => setImportPreview(null)}
+          onImported={(count) => {
+            setImportPreview(null);
+            setRecNotice(`${t.transactions.importSuccessNotice}: ${count}`);
+            onDataChanged();
+          }}
+        />
+      )}
 
       {/* Add / Edit Transaction Form */}
       <form
