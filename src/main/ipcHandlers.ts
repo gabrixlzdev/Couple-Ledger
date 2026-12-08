@@ -24,6 +24,7 @@ import { SqliteOwnerRepository } from '../infrastructure/repositories/SqliteOwne
 import { SqliteTransactionRepository } from '../infrastructure/repositories/SqliteTransactionRepository';
 import type {
   BootstrapDataDto,
+  CashflowMonthDto,
   CategoryDto,
   DebtDto,
   GoalDto,
@@ -177,6 +178,55 @@ export function registerIpcHandlers(db: Database.Database): void {
       }
 
       return { ok: true, data: { ...result.value, coupleSettlement } };
+    },
+  );
+
+  // Returns N consecutive months of income vs. expense totals ending at endMonth.
+  ipcMain.handle(
+    'summary:getCashflowTrend',
+    async (
+      _event,
+      endMonth: unknown,
+      monthsCount: unknown = 6,
+    ): Promise<IpcResult<CashflowMonthDto[]>> => {
+      if (typeof endMonth !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(endMonth)) {
+        return { ok: false, error: 'End month must be a YYYY-MM string' };
+      }
+
+      const count =
+        typeof monthsCount === 'number' && Number.isInteger(monthsCount)
+          ? Math.min(12, Math.max(1, monthsCount))
+          : 6;
+
+      const [yearStr, monthStr] = endMonth.split('-');
+      const endTotal = Number(yearStr) * 12 + (Number(monthStr) - 1);
+
+      const months: string[] = [];
+      for (let offset = count - 1; offset >= 0; offset -= 1) {
+        const total = endTotal - offset;
+        const y = Math.floor(total / 12);
+        const m = (((total % 12) + 12) % 12) + 1;
+        months.push(`${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}`);
+      }
+
+      const txLists = await Promise.all(months.map((m) => txRepo.findByMonth(m)));
+      const data: CashflowMonthDto[] = months.map((month, idx) => {
+        const txs = txLists[idx] ?? [];
+        let incomeCents = 0;
+        let expenseCents = 0;
+        for (const tx of txs) {
+          if (tx.type === 'income') incomeCents += tx.amount.cents;
+          else expenseCents += tx.amount.cents;
+        }
+        return {
+          month,
+          incomeCents,
+          expenseCents,
+          netCents: incomeCents - expenseCents,
+        };
+      });
+
+      return { ok: true, data };
     },
   );
 

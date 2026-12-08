@@ -42,6 +42,7 @@ export interface Translations {
     readonly totalResponsibility: string;
     readonly rule503020Title: string;
     readonly targetLabel: string;
+    readonly cashflowTrendTitle: string;
   };
   readonly transactions: {
     readonly addTitle: string;
@@ -251,6 +252,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       totalResponsibility: 'Total Responsibility',
       rule503020Title: '50 / 30 / 20 Rule Breakdown',
       targetLabel: 'Target',
+      cashflowTrendTitle: '6-Month Income vs. Expenses Trend',
     },
     transactions: {
       addTitle: 'Add Transaction',
@@ -464,6 +466,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       totalResponsibility: 'Total de Responsabilidade',
       rule503020Title: 'Regra 50 / 30 / 20',
       targetLabel: 'Meta',
+      cashflowTrendTitle: 'Tendência de 6 Meses (Receitas vs. Despesas)',
     },
     transactions: {
       addTitle: 'Nova Transação',

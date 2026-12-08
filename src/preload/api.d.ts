@@ -187,6 +187,13 @@ export interface AddRecurringTemplateRequest {
   readonly dayOfMonth: number;
 }
 
+export interface CashflowMonthDto {
+  readonly month: string;
+  readonly incomeCents: number;
+  readonly expenseCents: number;
+  readonly netCents: number;
+}
+
 export interface PayoffSimulationDto {
   readonly strategy: 'snowball' | 'avalanche';
   readonly monthsToPayoff: number;
@@ -202,6 +209,8 @@ export interface CoupleLedgerApi {
   getBootstrapData: () => Promise<IpcResult<BootstrapDataDto>>;
   /** Loads aggregated monthly income, expenses, owner split, and budget variance. */
   getMonthlySummary: (yearMonth: string) => Promise<IpcResult<MonthlySummaryDto>>;
+  /** Loads N consecutive months of income vs. expense totals ending at endMonth. */
+  getCashflowTrend: (endMonth: string, months?: number) => Promise<IpcResult<CashflowMonthDto[]>>;
   /** Lists all transactions for a given YYYY-MM month. */
   listTransactionsByMonth: (yearMonth: string) => Promise<IpcResult<TransactionDto[]>>;
   /** Adds a single transaction or projected credit card installments. */

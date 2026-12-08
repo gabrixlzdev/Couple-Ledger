@@ -3,8 +3,21 @@
  * Renders KPI summary cards, a Recharts Donut chart (expenses by category),
  * a Recharts Pie chart (expenses by owner), and Planned vs. Actual budget progress bars.
  */
-import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Legend,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
 import type {
+  CashflowMonthDto,
   CategoryDto,
   MonthlySummaryDto,
   OwnerDto,
@@ -20,6 +33,7 @@ import {
 interface DashboardViewProps {
   readonly summary: MonthlySummaryDto | null;
   readonly transactions: readonly TransactionDto[];
+  readonly cashflowTrend: readonly CashflowMonthDto[];
   readonly owners: readonly OwnerDto[];
   readonly categories: readonly CategoryDto[];
   readonly language: Language;
@@ -33,6 +47,7 @@ const OWNER_COLORS = ['#10b981', '#3b82f6', '#f59e0b', '#ec4899', '#8b5cf6'];
 export function DashboardView({
   summary,
   transactions,
+  cashflowTrend,
   owners,
   categories,
   language,
@@ -317,7 +332,51 @@ export function DashboardView({
         </div>
       </div>
 
-      {/* Row 3: Planned vs. Actual Category Budget Progress Bars */}
+      {/* Row 3: 6-Month Cashflow Trend (Income vs. Expenses) */}
+      {cashflowTrend.length > 0 && (
+        <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
+          <h3 className="mb-4 text-sm font-semibold text-slate-200">
+            {t.dashboard.cashflowTrendTitle}
+          </h3>
+          <div className="h-64 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={[...cashflowTrend]}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                <XAxis dataKey="month" stroke="#94a3b8" fontSize={12} />
+                <YAxis
+                  stroke="#94a3b8"
+                  fontSize={11}
+                  tickFormatter={(v) => formatCents(Number(v), language)}
+                  width={84}
+                />
+                <Tooltip
+                  formatter={(value) => formatCents(Number(value), language)}
+                  contentStyle={{
+                    backgroundColor: '#0f172a',
+                    borderColor: '#334155',
+                    borderRadius: '0.5rem',
+                  }}
+                />
+                <Legend />
+                <Bar
+                  dataKey="incomeCents"
+                  name={t.kpi.income}
+                  fill="#10b981"
+                  radius={[4, 4, 0, 0]}
+                />
+                <Bar
+                  dataKey="expenseCents"
+                  name={t.kpi.expenses}
+                  fill="#f43f5e"
+                  radius={[4, 4, 0, 0]}
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      )}
+
+      {/* Row 4: Planned vs. Actual Category Budget Progress Bars */}
       <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
         <h3 className="mb-4 text-sm font-semibold text-slate-200">{t.dashboard.plannedVsActual}</h3>
         {budgets.length === 0 ? (

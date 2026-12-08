@@ -3,7 +3,12 @@
  * Manages UI navigation, EN/PT-BR & ISO/BR preferences, and loads monthly data via window.api.
  */
 import { useCallback, useEffect, useState } from 'react';
-import type { BootstrapDataDto, MonthlySummaryDto, TransactionDto } from '../preload/api.d.ts';
+import type {
+  BootstrapDataDto,
+  CashflowMonthDto,
+  MonthlySummaryDto,
+  TransactionDto,
+} from '../preload/api.d.ts';
 import { BudgetsView } from './components/BudgetsView';
 import { DashboardView } from './components/DashboardView';
 import { DebtsView } from './components/DebtsView';
@@ -26,6 +31,7 @@ export function App() {
   const [bootstrap, setBootstrap] = useState<BootstrapDataDto | null>(null);
   const [summary, setSummary] = useState<MonthlySummaryDto | null>(null);
   const [transactions, setTransactions] = useState<TransactionDto[]>([]);
+  const [cashflowTrend, setCashflowTrend] = useState<CashflowMonthDto[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
@@ -65,7 +71,8 @@ export function App() {
     void Promise.all([
       window.api.getMonthlySummary(selectedMonth),
       window.api.listTransactionsByMonth(selectedMonth),
-    ]).then(([summaryRes, txRes]) => {
+      window.api.getCashflowTrend(selectedMonth, 6),
+    ]).then(([summaryRes, txRes, trendRes]) => {
       if (summaryRes.ok) {
         setSummary(summaryRes.data);
       } else {
@@ -76,6 +83,10 @@ export function App() {
         setTransactions(txRes.data);
       } else {
         setError(txRes.error);
+      }
+
+      if (trendRes.ok) {
+        setCashflowTrend(trendRes.data);
       }
 
       setLoading(false);
@@ -247,6 +258,7 @@ export function App() {
             <DashboardView
               summary={summary}
               transactions={transactions}
+              cashflowTrend={cashflowTrend}
               owners={bootstrap?.owners ?? []}
               categories={bootstrap?.categories ?? []}
               language={language}

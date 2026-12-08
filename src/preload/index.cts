@@ -16,6 +16,10 @@ const api: CoupleLedgerApi = {
   // Fetches pre-computed monthly dashboard totals and Planned vs. Actual budgets.
   getMonthlySummary: (yearMonth) => ipcRenderer.invoke('summary:getMonthly', yearMonth),
 
+  // Fetches multi-month cashflow totals for the 6-month Dashboard trend chart.
+  getCashflowTrend: (endMonth, months = 6) =>
+    ipcRenderer.invoke('summary:getCashflowTrend', endMonth, months),
+
   // Lists all transactions for a specific YYYY-MM month.
   listTransactionsByMonth: (yearMonth) => ipcRenderer.invoke('transactions:listByMonth', yearMonth),
 
