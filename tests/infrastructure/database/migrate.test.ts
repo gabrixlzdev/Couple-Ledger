@@ -15,14 +15,14 @@ describe('SQLite Database & Migrations', () => {
     db = null;
   });
 
-  it('applies 001_initial_schema.sql, creates all 6 tables, and is idempotent on re-run', () => {
+  it('applies all versioned SQL migrations, creates all tables, and is idempotent on re-run', () => {
     db = openDatabase(':memory:');
 
-    // First run applies the initial schema migration.
+    // First run applies all SQL schema migrations in order.
     const firstRun = runMigrations(db);
-    expect(firstRun).toEqual(['001_initial_schema.sql']);
+    expect(firstRun).toEqual(['001_initial_schema.sql', '002_recurring_templates.sql']);
 
-    // Verify all 6 domain tables plus schema_migrations exist.
+    // Verify all domain tables plus schema_migrations exist.
     const tables = db
       .prepare(
         "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name",
@@ -35,6 +35,7 @@ describe('SQLite Database & Migrations', () => {
       'goals',
       'monthly_budgets',
       'owners',
+      'recurring_templates',
       'schema_migrations',
       'transactions',
     ]);

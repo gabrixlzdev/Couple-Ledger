@@ -54,6 +54,8 @@ export function BudgetsView({
   const [savingId, setSavingId] = useState<string | null>(null);
   const [savedId, setSavedId] = useState<string | null>(null);
   const [rowError, setRowError] = useState<string | null>(null);
+  const [copying, setCopying] = useState<boolean>(false);
+  const [copyNotice, setCopyNotice] = useState<string | null>(null);
 
   // Reset draft inputs whenever the user switches months or fresh summary data arrives.
   useEffect(() => {
@@ -112,6 +114,29 @@ export function BudgetsView({
     onDataChanged();
   }
 
+  // Copies all planned category limits from the previous calendar month into selectedMonth.
+  async function handleCopyFromPreviousMonth(): Promise<void> {
+    setRowError(null);
+    setCopyNotice(null);
+    if (!window.api) return;
+
+    setCopying(true);
+    const res = await window.api.copyBudgetsFromPreviousMonth(selectedMonth);
+    setCopying(false);
+
+    if (!res.ok) {
+      setRowError(res.error);
+      return;
+    }
+
+    if (res.data === 0) {
+      setCopyNotice(t.budgets.noPrevBudgets);
+    } else {
+      setCopyNotice(`${t.budgets.copiedNotice}: ${res.data}`);
+      onDataChanged();
+    }
+  }
+
   return (
     <div className="space-y-6">
       {/* Monthly Plan Summary KPIs */}
@@ -150,10 +175,27 @@ export function BudgetsView({
 
       {/* Editable Category Budgets Panel */}
       <section className="rounded-xl border border-slate-800 bg-slate-900 p-5">
-        <div className="mb-4">
-          <h2 className="text-base font-semibold text-white">{t.budgets.title}</h2>
-          <p className="mt-1 text-xs text-slate-400">{t.budgets.subtitle}</p>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-base font-semibold text-white">{t.budgets.title}</h2>
+            <p className="mt-1 text-xs text-slate-400">{t.budgets.subtitle}</p>
+          </div>
+
+          <button
+            type="button"
+            disabled={copying}
+            onClick={() => void handleCopyFromPreviousMonth()}
+            className="rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-700 disabled:opacity-50"
+          >
+            {t.budgets.copyPrevButton}
+          </button>
         </div>
+
+        {copyNotice && (
+          <div className="mb-4 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-300">
+            {copyNotice}
+          </div>
+        )}
 
         {rowError && (
           <div className="mb-4 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">

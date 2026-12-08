@@ -4,7 +4,12 @@
  * and delete entries while keeping all validation & persistence in Electron Main.
  */
 import { type FormEvent, useEffect, useState } from 'react';
-import type { CategoryDto, OwnerDto, TransactionDto } from '../../preload/api.d.ts';
+import type {
+  CategoryDto,
+  OwnerDto,
+  RecurringTemplateDto,
+  TransactionDto,
+} from '../../preload/api.d.ts';
 import {
   type DateFormat,
   formatCents,
@@ -60,6 +65,21 @@ export function TransactionsView({
   const [ownerFilter, setOwnerFilter] = useState<string>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
+
+  // Recurring monthly bill/income templates state.
+  const [recurring, setRecurring] = useState<RecurringTemplateDto[]>([]);
+  const [recDay, setRecDay] = useState<number>(5);
+  const [recNotice, setRecNotice] = useState<string | null>(null);
+  const [applyingRec, setApplyingRec] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!window.api) return;
+    void window.api.listRecurringTemplates().then((res) => {
+      if (res.ok) {
+        setRecurring(res.data);
+      }
+    });
+  }, []);
 
   const ownerMap = new Map(owners.map((o) => [o.id, getOwnerDisplayName(o, language)]));
   const categoryMap = new Map(categories.map((c) => [c.id, c]));
@@ -149,6 +169,62 @@ export function TransactionsView({
       onDataChanged();
     } else {
       setFormError(res.error);
+    }
+  }
+
+  // Saves the current top form fields as a reusable monthly recurring template.
+  async function handleSaveAsRecurring(): Promise<void> {
+    setFormError(null);
+    setRecNotice(null);
+    if (!window.api) return;
+
+    const amountCents = parseCurrencyToCents(amountInput);
+    if (amountCents === null) {
+      setFormError(t.transactions.invalidAmount);
+      return;
+    }
+
+    const res = await window.api.addRecurringTemplate({
+      description,
+      amountCents,
+      type,
+      categoryId: effectiveCategoryId,
+      ownerId: effectiveOwnerId,
+      dayOfMonth: Math.min(28, Math.max(1, recDay)),
+    });
+    if (!res.ok) {
+      setFormError(res.error);
+      return;
+    }
+
+    setRecurring((prev) => [...prev, res.data]);
+    setDescription('');
+    setAmountInput('');
+  }
+
+  async function handleDeleteRecurring(id: string): Promise<void> {
+    if (!window.api) return;
+    const res = await window.api.deleteRecurringTemplate(id);
+    if (res.ok) {
+      setRecurring((prev) => prev.filter((item) => item.id !== id));
+    }
+  }
+
+  async function handleApplyRecurring(): Promise<void> {
+    if (!window.api) return;
+    setRecNotice(null);
+    setApplyingRec(true);
+    const res = await window.api.applyRecurringToMonth(selectedMonth);
+    setApplyingRec(false);
+
+    if (!res.ok) {
+      setFormError(res.error);
+      return;
+    }
+
+    setRecNotice(`${t.transactions.recurringAppliedNotice}: ${res.data}`);
+    if (res.data > 0) {
+      onDataChanged();
     }
   }
 
@@ -263,23 +339,37 @@ export function TransactionsView({
         </div>
 
         <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
-          {!editingId && type === 'expense' ? (
-            <label className="flex flex-col gap-1 text-xs text-slate-400">
-              {t.transactions.installments}
-              <input
-                type="number"
-                min={1}
-                max={24}
-                value={totalInstallments}
-                onChange={(e) => setTotalInstallments(Math.max(1, Number(e.target.value)))}
-                className="w-32 rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none"
-              />
-            </label>
-          ) : (
-            <span />
-          )}
+          <div className="flex flex-wrap items-end gap-3">
+            {!editingId && type === 'expense' && (
+              <label className="flex flex-col gap-1 text-xs text-slate-400">
+                {t.transactions.installments}
+                <input
+                  type="number"
+                  min={1}
+                  max={24}
+                  value={totalInstallments}
+                  onChange={(e) => setTotalInstallments(Math.max(1, Number(e.target.value)))}
+                  className="w-32 rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none"
+                />
+              </label>
+            )}
 
-          <div className="flex items-center gap-2">
+            {!editingId && (
+              <label className="flex flex-col gap-1 text-xs text-slate-400">
+                {t.transactions.recurringDayLabel}
+                <input
+                  type="number"
+                  min={1}
+                  max={28}
+                  value={recDay}
+                  onChange={(e) => setRecDay(Math.min(28, Math.max(1, Number(e.target.value))))}
+                  className="w-24 rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none"
+                />
+              </label>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
             {editingId && (
               <button
                 type="button"
@@ -287,6 +377,16 @@ export function TransactionsView({
                 className="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-300 hover:bg-slate-800"
               >
                 {t.transactions.cancelEditButton}
+              </button>
+            )}
+            {!editingId && (
+              <button
+                type="button"
+                disabled={submitting || !description.trim() || !amountInput.trim()}
+                onClick={() => void handleSaveAsRecurring()}
+                className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:bg-slate-700 disabled:opacity-50"
+              >
+                {t.transactions.addRecurringButton}
               </button>
             )}
             <button
@@ -303,6 +403,72 @@ export function TransactionsView({
           </div>
         </div>
       </form>
+
+      {/* Recurring Monthly Bills & Income Templates */}
+      <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="text-sm font-semibold text-slate-200">
+              {t.transactions.recurringTitle}
+            </h3>
+            <p className="mt-0.5 text-xs text-slate-400">{t.transactions.recurringSubtitle}</p>
+          </div>
+          <button
+            type="button"
+            disabled={applyingRec || recurring.length === 0}
+            onClick={() => void handleApplyRecurring()}
+            className="rounded-md bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-sky-500 disabled:opacity-50"
+          >
+            {t.transactions.applyRecurringButton} ({selectedMonth})
+          </button>
+        </div>
+
+        {recNotice && (
+          <p className="mt-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-300">
+            {recNotice}
+          </p>
+        )}
+
+        {recurring.length === 0 ? (
+          <p className="mt-3 text-xs text-slate-500">{t.transactions.recurringEmpty}</p>
+        ) : (
+          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {recurring.map((tpl) => {
+              const cat = categoryMap.get(tpl.categoryId);
+              return (
+                <div
+                  key={tpl.id}
+                  className="flex items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2 text-xs"
+                >
+                  <div>
+                    <p className="font-medium text-white">
+                      {tpl.description}{' '}
+                      <span className="font-mono text-[11px] text-slate-400">
+                        (d.{tpl.dayOfMonth})
+                      </span>
+                    </p>
+                    <p className="text-[11px] text-slate-400">
+                      {cat ? getCategoryDisplayName(cat, language) : tpl.categoryId} •{' '}
+                      <span
+                        className={tpl.type === 'income' ? 'text-emerald-400' : 'text-rose-400'}
+                      >
+                        {formatCents(tpl.amountCents, language)}
+                      </span>
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void handleDeleteRecurring(tpl.id)}
+                    className="rounded px-2 py-1 text-[11px] text-slate-400 hover:bg-rose-500/15 hover:text-rose-300"
+                  >
+                    {t.transactions.deleteButton}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
 
       {/* Filters & Transaction List */}
       <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">

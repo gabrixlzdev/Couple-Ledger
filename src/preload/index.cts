@@ -31,6 +31,16 @@ const api: CoupleLedgerApi = {
   // Creates or updates a planned monthly category budget.
   upsertMonthlyBudget: (input) => ipcRenderer.invoke('budgets:upsert', input),
 
+  // Copies category budgets from the previous month into targetMonth.
+  copyBudgetsFromPreviousMonth: (targetMonth) =>
+    ipcRenderer.invoke('budgets:copyFromPreviousMonth', targetMonth),
+
+  // Manages recurring monthly bill/income templates.
+  listRecurringTemplates: () => ipcRenderer.invoke('recurring:list'),
+  addRecurringTemplate: (input) => ipcRenderer.invoke('recurring:add', input),
+  deleteRecurringTemplate: (id) => ipcRenderer.invoke('recurring:delete', id),
+  applyRecurringToMonth: (yearMonth) => ipcRenderer.invoke('recurring:applyToMonth', yearMonth),
+
   // Runs Snowball or Avalanche debt payoff simulation on active debts.
   simulateDebtPayoff: (input) => ipcRenderer.invoke('debts:simulatePayoff', input),
 

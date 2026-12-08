@@ -31,6 +31,7 @@ import type {
   MonthlySummaryDto,
   OwnerDto,
   PayoffSimulationDto,
+  RecurringTemplateDto,
   TransactionDto,
 } from '../preload/api.d.ts';
 
@@ -298,6 +299,160 @@ export function registerIpcHandlers(db: Database.Database): void {
 
     return result.isLeft() ? { ok: false, error: result.value } : { ok: true, data: undefined };
   });
+
+  // Copies all category budgets from the previous calendar month into targetMonth.
+  ipcMain.handle(
+    'budgets:copyFromPreviousMonth',
+    async (_event, targetMonth: unknown): Promise<IpcResult<number>> => {
+      if (typeof targetMonth !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(targetMonth)) {
+        return { ok: false, error: 'Target month must be a YYYY-MM string' };
+      }
+
+      const [yearStr, monthStr] = targetMonth.split('-');
+      const totalMonths = Number(yearStr) * 12 + (Number(monthStr) - 1) - 1;
+      const prevYear = Math.floor(totalMonths / 12);
+      const prevMonthNum = (((totalMonths % 12) + 12) % 12) + 1;
+      const prevMonth = `${String(prevYear).padStart(4, '0')}-${String(prevMonthNum).padStart(2, '0')}`;
+
+      const prevBudgets = await budgetRepo.findByMonth(prevMonth);
+      let copied = 0;
+      for (const budget of prevBudgets) {
+        const res = await upsertBudgetUseCase.execute({
+          month: targetMonth,
+          categoryId: budget.categoryId,
+          plannedCents: budget.planned.cents,
+        });
+        if (res.isRight()) {
+          copied += 1;
+        }
+      }
+
+      return { ok: true, data: copied };
+    },
+  );
+
+  // Lists all recurring monthly bill and income templates.
+  ipcMain.handle('recurring:list', (): IpcResult<RecurringTemplateDto[]> => {
+    const rows = db
+      .prepare(
+        `SELECT id, description, amount_cents AS amountCents, type,
+                category_id AS categoryId, owner_id AS ownerId, day_of_month AS dayOfMonth
+         FROM recurring_templates
+         ORDER BY day_of_month ASC, description ASC`,
+      )
+      .all() as RecurringTemplateDto[];
+    return { ok: true, data: rows };
+  });
+
+  // Creates a recurring monthly bill or income template.
+  ipcMain.handle('recurring:add', (_event, payload: unknown): IpcResult<RecurringTemplateDto> => {
+    if (
+      !isRecord(payload) ||
+      typeof payload['description'] !== 'string' ||
+      typeof payload['amountCents'] !== 'number' ||
+      !Number.isInteger(payload['amountCents']) ||
+      payload['amountCents'] <= 0 ||
+      (payload['type'] !== 'income' && payload['type'] !== 'expense') ||
+      typeof payload['categoryId'] !== 'string' ||
+      typeof payload['ownerId'] !== 'string' ||
+      typeof payload['dayOfMonth'] !== 'number' ||
+      !Number.isInteger(payload['dayOfMonth']) ||
+      payload['dayOfMonth'] < 1 ||
+      payload['dayOfMonth'] > 28
+    ) {
+      return { ok: false, error: 'Invalid recurring template payload (day must be 1–28)' };
+    }
+
+    const description = payload['description'].trim();
+    if (description === '') {
+      return { ok: false, error: 'Recurring description must not be empty' };
+    }
+
+    const template: RecurringTemplateDto = {
+      id: `rec-${crypto.randomUUID()}`,
+      description,
+      amountCents: payload['amountCents'],
+      type: payload['type'],
+      categoryId: payload['categoryId'],
+      ownerId: payload['ownerId'],
+      dayOfMonth: payload['dayOfMonth'],
+    };
+
+    db.prepare(
+      `INSERT INTO recurring_templates (id, description, amount_cents, type, category_id, owner_id, day_of_month)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    ).run(
+      template.id,
+      template.description,
+      template.amountCents,
+      template.type,
+      template.categoryId,
+      template.ownerId,
+      template.dayOfMonth,
+    );
+
+    return { ok: true, data: template };
+  });
+
+  // Deletes a recurring template by id.
+  ipcMain.handle('recurring:delete', (_event, id: unknown): IpcResult<void> => {
+    if (typeof id !== 'string' || id.trim() === '') {
+      return { ok: false, error: 'Recurring template id must be a non-empty string' };
+    }
+    db.prepare('DELETE FROM recurring_templates WHERE id = ?').run(id.trim());
+    return { ok: true, data: undefined };
+  });
+
+  // Applies all recurring templates to yearMonth, skipping any that already exist in that month.
+  ipcMain.handle(
+    'recurring:applyToMonth',
+    async (_event, yearMonth: unknown): Promise<IpcResult<number>> => {
+      if (typeof yearMonth !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(yearMonth)) {
+        return { ok: false, error: 'Month must be a YYYY-MM string' };
+      }
+
+      const templates = db
+        .prepare(
+          `SELECT id, description, amount_cents AS amountCents, type,
+                  category_id AS categoryId, owner_id AS ownerId, day_of_month AS dayOfMonth
+           FROM recurring_templates`,
+        )
+        .all() as RecurringTemplateDto[];
+
+      const existingTxs = await txRepo.findByMonth(yearMonth);
+      let createdCount = 0;
+
+      for (const tpl of templates) {
+        const occurredOn = `${yearMonth}-${String(tpl.dayOfMonth).padStart(2, '0')}`;
+        const alreadyExists = existingTxs.some(
+          (tx) =>
+            tx.description === tpl.description &&
+            tx.amount.cents === tpl.amountCents &&
+            tx.occurredOn === occurredOn &&
+            tx.categoryId === tpl.categoryId &&
+            tx.ownerId === tpl.ownerId,
+        );
+        if (alreadyExists) {
+          continue;
+        }
+
+        const res = await addTransactionUseCase.execute({
+          description: tpl.description,
+          amountCents: tpl.amountCents,
+          type: tpl.type,
+          categoryId: tpl.categoryId,
+          ownerId: tpl.ownerId,
+          occurredOn,
+          totalInstallments: 1,
+        });
+        if (res.isRight()) {
+          createdCount += 1;
+        }
+      }
+
+      return { ok: true, data: createdCount };
+    },
+  );
 
   // Simulates Snowball or Avalanche debt payoff on active debts.
   ipcMain.handle(

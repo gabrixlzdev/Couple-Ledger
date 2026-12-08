@@ -67,6 +67,13 @@ export interface Translations {
     readonly updateButton: string;
     readonly cancelEditButton: string;
     readonly searchPlaceholder: string;
+    readonly recurringTitle: string;
+    readonly recurringSubtitle: string;
+    readonly recurringDayLabel: string;
+    readonly addRecurringButton: string;
+    readonly applyRecurringButton: string;
+    readonly recurringEmpty: string;
+    readonly recurringAppliedNotice: string;
   };
   readonly budgets: {
     readonly title: string;
@@ -83,6 +90,9 @@ export interface Translations {
     readonly saved: string;
     readonly invalidAmount: string;
     readonly notSet: string;
+    readonly copyPrevButton: string;
+    readonly copiedNotice: string;
+    readonly noPrevBudgets: string;
     readonly buckets: {
       readonly needs: string;
       readonly wants: string;
@@ -266,6 +276,14 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       updateButton: 'Update Transaction',
       cancelEditButton: 'Cancel',
       searchPlaceholder: 'Search description...',
+      recurringTitle: 'Recurring Monthly Bills & Income',
+      recurringSubtitle:
+        'Save fixed monthly items (rent, internet, salary) and apply them to any month in one click.',
+      recurringDayLabel: 'Day (1–28)',
+      addRecurringButton: 'Save Recurring',
+      applyRecurringButton: 'Apply to Month',
+      recurringEmpty: 'No recurring templates yet.',
+      recurringAppliedNotice: 'Applied recurring entries to this month',
     },
     budgets: {
       title: 'Monthly Category Budgets',
@@ -282,6 +300,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       saved: 'Saved',
       invalidAmount: 'Enter a valid non-negative amount (e.g., 800.00 or 800,00).',
       notSet: 'No limit set',
+      copyPrevButton: 'Copy Previous Month',
+      copiedNotice: 'Copied category budgets from previous month',
+      noPrevBudgets: 'No budgets found in the previous month to copy.',
       buckets: {
         needs: 'Needs',
         wants: 'Wants',
@@ -468,6 +489,14 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       updateButton: 'Atualizar Transação',
       cancelEditButton: 'Cancelar',
       searchPlaceholder: 'Buscar por descrição...',
+      recurringTitle: 'Contas e Receitas Recorrentes',
+      recurringSubtitle:
+        'Salve itens fixos mensais (aluguel, internet, salário) e lance no mês selecionado com um clique.',
+      recurringDayLabel: 'Dia (1–28)',
+      addRecurringButton: 'Salvar Recorrente',
+      applyRecurringButton: 'Aplicar ao Mês',
+      recurringEmpty: 'Nenhum modelo recorrente salvo ainda.',
+      recurringAppliedNotice: 'Lançamentos recorrentes aplicados a este mês',
     },
     budgets: {
       title: 'Orçamento Mensal por Categoria',
@@ -484,6 +513,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       saved: 'Salvo',
       invalidAmount: 'Digite um valor válido maior ou igual a zero (ex.: 800,00 ou 800.00).',
       notSet: 'Sem limite',
+      copyPrevButton: 'Copiar Mês Anterior',
+      copiedNotice: 'Orçamentos copiados do mês anterior',
+      noPrevBudgets: 'Nenhum orçamento encontrado no mês anterior para copiar.',
       buckets: {
         needs: 'Essencial',
         wants: 'Desejos',

@@ -168,6 +168,25 @@ export interface AddCategoryRequest {
   readonly color: string;
 }
 
+export interface RecurringTemplateDto {
+  readonly id: string;
+  readonly description: string;
+  readonly amountCents: number;
+  readonly type: 'income' | 'expense';
+  readonly categoryId: string;
+  readonly ownerId: string;
+  readonly dayOfMonth: number;
+}
+
+export interface AddRecurringTemplateRequest {
+  readonly description: string;
+  readonly amountCents: number;
+  readonly type: 'income' | 'expense';
+  readonly categoryId: string;
+  readonly ownerId: string;
+  readonly dayOfMonth: number;
+}
+
 export interface PayoffSimulationDto {
   readonly strategy: 'snowball' | 'avalanche';
   readonly monthsToPayoff: number;
@@ -193,6 +212,18 @@ export interface CoupleLedgerApi {
   deleteTransaction: (id: string) => Promise<IpcResult<void>>;
   /** Creates or updates a planned monthly budget for a category. */
   upsertMonthlyBudget: (input: UpsertBudgetRequest) => Promise<IpcResult<void>>;
+  /** Copies all category budgets from the previous calendar month into targetMonth. */
+  copyBudgetsFromPreviousMonth: (targetMonth: string) => Promise<IpcResult<number>>;
+  /** Lists all recurring monthly bill/income templates. */
+  listRecurringTemplates: () => Promise<IpcResult<RecurringTemplateDto[]>>;
+  /** Creates a recurring monthly bill/income template. */
+  addRecurringTemplate: (
+    input: AddRecurringTemplateRequest,
+  ) => Promise<IpcResult<RecurringTemplateDto>>;
+  /** Deletes a recurring template by id. */
+  deleteRecurringTemplate: (id: string) => Promise<IpcResult<void>>;
+  /** Applies all recurring templates into yearMonth (skipping already-applied entries). */
+  applyRecurringToMonth: (yearMonth: string) => Promise<IpcResult<number>>;
   /** Runs the Snowball or Avalanche debt payoff simulation on active debts. */
   simulateDebtPayoff: (input: SimulatePayoffRequest) => Promise<IpcResult<PayoffSimulationDto>>;
   /** Creates a new household debt record. */
