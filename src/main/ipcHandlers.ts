@@ -4,8 +4,9 @@
  * translating Domain entities and Either<Left, Right> into JSON-safe DTOs.
  */
 import crypto from 'node:crypto';
+import fs from 'node:fs';
 import type Database from 'better-sqlite3';
-import { ipcMain } from 'electron';
+import { dialog, ipcMain } from 'electron';
 import { AddTransaction } from '../application/use-cases/AddTransaction';
 import { GetMonthlySummary } from '../application/use-cases/GetMonthlySummary';
 import { SimulateDebtPayoffUseCase } from '../application/use-cases/SimulateDebtPayoffUseCase';
@@ -814,4 +815,228 @@ export function registerIpcHandlers(db: Database.Database): void {
     await seedDemoData(db);
     return { ok: true, data: undefined };
   });
+
+  // Exports all SQLite tables into a portable JSON backup via native OS save dialog.
+  ipcMain.handle('app:exportBackupJson', async (): Promise<IpcResult<string | null>> => {
+    const today = new Date().toISOString().slice(0, 10);
+    const { canceled, filePath } = await dialog.showSaveDialog({
+      title: 'Export Couple Ledger Backup (JSON)',
+      defaultPath: `couple-ledger-backup-${today}.json`,
+      filters: [{ name: 'JSON Backup', extensions: ['json'] }],
+    });
+    if (canceled || !filePath) {
+      return { ok: true, data: null };
+    }
+
+    const backup = {
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      owners: db.prepare('SELECT * FROM owners').all(),
+      categories: db.prepare('SELECT * FROM categories').all(),
+      transactions: db.prepare('SELECT * FROM transactions').all(),
+      monthly_budgets: db.prepare('SELECT * FROM monthly_budgets').all(),
+      debts: db.prepare('SELECT * FROM debts').all(),
+      goals: db.prepare('SELECT * FROM goals').all(),
+      recurring_templates: db.prepare('SELECT * FROM recurring_templates').all(),
+    };
+
+    fs.writeFileSync(filePath, JSON.stringify(backup, null, 2), 'utf-8');
+    return { ok: true, data: filePath };
+  });
+
+  // Restores a full JSON backup atomically inside a single SQLite transaction.
+  ipcMain.handle('app:importBackupJson', async (): Promise<IpcResult<boolean>> => {
+    const { canceled, filePaths } = await dialog.showOpenDialog({
+      title: 'Restore Couple Ledger Backup (JSON)',
+      properties: ['openFile'],
+      filters: [{ name: 'JSON Backup', extensions: ['json'] }],
+    });
+    if (canceled || !filePaths[0]) {
+      return { ok: true, data: false };
+    }
+
+    try {
+      const parsed: unknown = JSON.parse(fs.readFileSync(filePaths[0], 'utf-8'));
+      if (
+        !isRecord(parsed) ||
+        !Array.isArray(parsed['owners']) ||
+        !Array.isArray(parsed['categories']) ||
+        !Array.isArray(parsed['transactions']) ||
+        !Array.isArray(parsed['monthly_budgets']) ||
+        !Array.isArray(parsed['debts']) ||
+        !Array.isArray(parsed['goals'])
+      ) {
+        return { ok: false, error: 'Invalid backup file format' };
+      }
+
+      const recurringRows = Array.isArray(parsed['recurring_templates'])
+        ? (parsed['recurring_templates'] as Record<string, unknown>[])
+        : [];
+
+      const restoreAll = db.transaction(() => {
+        // Delete child tables first to respect FOREIGN KEY constraints.
+        db.prepare('DELETE FROM recurring_templates').run();
+        db.prepare('DELETE FROM transactions').run();
+        db.prepare('DELETE FROM monthly_budgets').run();
+        db.prepare('DELETE FROM debts').run();
+        db.prepare('DELETE FROM goals').run();
+        db.prepare('DELETE FROM categories').run();
+        db.prepare('DELETE FROM owners').run();
+
+        const insOwner = db.prepare(
+          'INSERT INTO owners (id, name, kind, default_split_bps) VALUES (?, ?, ?, ?)',
+        );
+        for (const r of parsed['owners'] as Record<string, unknown>[]) {
+          insOwner.run(r['id'], r['name'], r['kind'], r['default_split_bps']);
+        }
+
+        const insCat = db.prepare(
+          'INSERT INTO categories (id, name, type, bucket, color) VALUES (?, ?, ?, ?, ?)',
+        );
+        for (const r of parsed['categories'] as Record<string, unknown>[]) {
+          insCat.run(r['id'], r['name'], r['type'], r['bucket'], r['color']);
+        }
+
+        const insTx = db.prepare(
+          `INSERT INTO transactions (
+            id, description, amount_cents, type, category_id, owner_id,
+            occurred_on, installment_group_id, installment_number, total_installments
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        );
+        for (const r of parsed['transactions'] as Record<string, unknown>[]) {
+          insTx.run(
+            r['id'],
+            r['description'],
+            r['amount_cents'],
+            r['type'],
+            r['category_id'],
+            r['owner_id'],
+            r['occurred_on'],
+            r['installment_group_id'] ?? null,
+            r['installment_number'] ?? null,
+            r['total_installments'] ?? null,
+          );
+        }
+
+        const insBudget = db.prepare(
+          'INSERT INTO monthly_budgets (id, month, category_id, planned_cents) VALUES (?, ?, ?, ?)',
+        );
+        for (const r of parsed['monthly_budgets'] as Record<string, unknown>[]) {
+          insBudget.run(r['id'], r['month'], r['category_id'], r['planned_cents']);
+        }
+
+        const insDebt = db.prepare(
+          `INSERT INTO debts (
+            id, name, creditor, owner_id, total_cents, remaining_cents,
+            interest_bps, minimum_payment_cents, due_day, status
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        );
+        for (const r of parsed['debts'] as Record<string, unknown>[]) {
+          insDebt.run(
+            r['id'],
+            r['name'],
+            r['creditor'],
+            r['owner_id'],
+            r['total_cents'],
+            r['remaining_cents'],
+            r['interest_bps'],
+            r['minimum_payment_cents'],
+            r['due_day'],
+            r['status'],
+          );
+        }
+
+        const insGoal = db.prepare(
+          `INSERT INTO goals (
+            id, title, owner_id, target_cents, saved_cents, priority, target_month, status
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        );
+        for (const r of parsed['goals'] as Record<string, unknown>[]) {
+          insGoal.run(
+            r['id'],
+            r['title'],
+            r['owner_id'],
+            r['target_cents'],
+            r['saved_cents'],
+            r['priority'],
+            r['target_month'] ?? null,
+            r['status'],
+          );
+        }
+
+        const insRec = db.prepare(
+          `INSERT INTO recurring_templates (
+            id, description, amount_cents, type, category_id, owner_id, day_of_month
+          ) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        );
+        for (const r of recurringRows) {
+          insRec.run(
+            r['id'],
+            r['description'],
+            r['amount_cents'],
+            r['type'],
+            r['category_id'],
+            r['owner_id'],
+            r['day_of_month'],
+          );
+        }
+      });
+
+      restoreAll();
+      return { ok: true, data: true };
+    } catch (error) {
+      return {
+        ok: false,
+        error: error instanceof Error ? error.message : 'Failed to import backup JSON',
+      };
+    }
+  });
+
+  // Exports a single YYYY-MM month's transactions to an Excel-friendly UTF-8 BOM CSV file.
+  ipcMain.handle(
+    'transactions:exportCsv',
+    async (_event, yearMonth: unknown): Promise<IpcResult<string | null>> => {
+      if (typeof yearMonth !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(yearMonth)) {
+        return { ok: false, error: 'Month must be a YYYY-MM string' };
+      }
+
+      const { canceled, filePath } = await dialog.showSaveDialog({
+        title: `Export Transactions (${yearMonth})`,
+        defaultPath: `couple-ledger-${yearMonth}.csv`,
+        filters: [{ name: 'CSV Spreadsheet', extensions: ['csv'] }],
+      });
+      if (canceled || !filePath) {
+        return { ok: true, data: null };
+      }
+
+      const [txs, owners] = await Promise.all([txRepo.findByMonth(yearMonth), ownerRepo.listAll()]);
+      const categories = db.prepare('SELECT id, name FROM categories').all() as {
+        id: string;
+        name: string;
+      }[];
+      const ownerMap = new Map(owners.map((o) => [o.id, o.name]));
+      const catMap = new Map(categories.map((c) => [c.id, c.name]));
+
+      const escapeCsv = (val: string): string => `"${val.replace(/"/g, '""')}"`;
+      const header = 'Date,Description,Type,Category,Owner,Amount (BRL),Installment';
+      const rows = txs.map((tx) => {
+        const sign = tx.type === 'expense' ? '-' : '';
+        const amount = `${sign}${(tx.amount.cents / 100).toFixed(2)}`;
+        const inst = tx.installment ? `${tx.installment.number}/${tx.installment.total}` : '';
+        return [
+          tx.occurredOn,
+          escapeCsv(tx.description),
+          tx.type,
+          escapeCsv(catMap.get(tx.categoryId) ?? tx.categoryId),
+          escapeCsv(ownerMap.get(tx.ownerId) ?? tx.ownerId),
+          amount,
+          inst,
+        ].join(',');
+      });
+
+      // Prepend UTF-8 BOM (\uFEFF) so Microsoft Excel detects accented characters automatically.
+      fs.writeFileSync(filePath, `\uFEFF${[header, ...rows].join('\r\n')}`, 'utf-8');
+      return { ok: true, data: filePath };
+    },
+  );
 }

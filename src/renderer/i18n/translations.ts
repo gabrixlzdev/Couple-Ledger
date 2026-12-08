@@ -75,6 +75,8 @@ export interface Translations {
     readonly applyRecurringButton: string;
     readonly recurringEmpty: string;
     readonly recurringAppliedNotice: string;
+    readonly exportCsvButton: string;
+    readonly exportCsvSuccess: string;
   };
   readonly budgets: {
     readonly title: string;
@@ -203,6 +205,10 @@ export interface Translations {
     readonly categoryColorLabel: string;
     readonly addCategoryButton: string;
     readonly deleteCategoryButton: string;
+    readonly exportBackupButton: string;
+    readonly importBackupButton: string;
+    readonly exportBackupSuccess: string;
+    readonly importBackupSuccess: string;
   };
   readonly status: {
     readonly loading: string;
@@ -286,6 +292,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       applyRecurringButton: 'Apply to Month',
       recurringEmpty: 'No recurring templates yet.',
       recurringAppliedNotice: 'Applied recurring entries to this month',
+      exportCsvButton: 'Export CSV',
+      exportCsvSuccess: 'CSV exported to',
     },
     budgets: {
       title: 'Monthly Category Budgets',
@@ -419,6 +427,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       categoryColorLabel: 'Color',
       addCategoryButton: 'Add Category',
       deleteCategoryButton: 'Delete',
+      exportBackupButton: 'Export JSON Backup',
+      importBackupButton: 'Restore JSON Backup',
+      exportBackupSuccess: 'Backup saved to',
+      importBackupSuccess: 'Backup restored successfully.',
     },
     status: {
       loading: 'Loading monthly data from SQLite...',
@@ -500,6 +512,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       applyRecurringButton: 'Aplicar ao Mês',
       recurringEmpty: 'Nenhum modelo recorrente salvo ainda.',
       recurringAppliedNotice: 'Lançamentos recorrentes aplicados a este mês',
+      exportCsvButton: 'Exportar CSV',
+      exportCsvSuccess: 'CSV exportado para',
     },
     budgets: {
       title: 'Orçamento Mensal por Categoria',
@@ -635,6 +649,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       categoryColorLabel: 'Cor',
       addCategoryButton: 'Adicionar Categoria',
       deleteCategoryButton: 'Excluir',
+      exportBackupButton: 'Exportar Backup JSON',
+      importBackupButton: 'Restaurar Backup JSON',
+      exportBackupSuccess: 'Backup salvo em',
+      importBackupSuccess: 'Backup restaurado com sucesso.',
     },
     status: {
       loading: 'Carregando dados mensais do SQLite...',

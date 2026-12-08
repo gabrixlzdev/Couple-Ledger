@@ -80,6 +80,11 @@ const api: CoupleLedgerApi = {
 
   // Seeds realistic fictitious demo data idempotently.
   seedDemoData: () => ipcRenderer.invoke('app:seedDemoData'),
+
+  // Exports/imports full JSON backups and monthly CSVs via Electron native file dialogs.
+  exportBackupJson: () => ipcRenderer.invoke('app:exportBackupJson'),
+  importBackupJson: () => ipcRenderer.invoke('app:importBackupJson'),
+  exportTransactionsCsv: (yearMonth) => ipcRenderer.invoke('transactions:exportCsv', yearMonth),
 };
 
 // Safely attach our narrow API object onto window.api across the isolated context boundary.

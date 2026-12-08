@@ -257,6 +257,12 @@ export interface CoupleLedgerApi {
   clearLedgerData: () => Promise<IpcResult<void>>;
   /** Seeds realistic fictitious demo data idempotently. */
   seedDemoData: () => Promise<IpcResult<void>>;
+  /** Exports the entire SQLite database as a JSON backup file via native save dialog. */
+  exportBackupJson: () => Promise<IpcResult<string | null>>;
+  /** Restores the SQLite database atomically from a JSON backup file via native open dialog. */
+  importBackupJson: () => Promise<IpcResult<boolean>>;
+  /** Exports a single month's transactions to an Excel-compatible UTF-8 CSV file. */
+  exportTransactionsCsv: (yearMonth: string) => Promise<IpcResult<string | null>>;
 }
 
 declare global {

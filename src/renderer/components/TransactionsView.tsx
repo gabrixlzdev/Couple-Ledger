@@ -228,6 +228,21 @@ export function TransactionsView({
     }
   }
 
+  // Exports the selected month's transactions to an Excel-compatible UTF-8 CSV file.
+  async function handleExportCsv(): Promise<void> {
+    if (!window.api) return;
+    setFormError(null);
+    setRecNotice(null);
+    const res = await window.api.exportTransactionsCsv(selectedMonth);
+    if (!res.ok) {
+      setFormError(res.error);
+      return;
+    }
+    if (res.data) {
+      setRecNotice(`${t.transactions.exportCsvSuccess}: ${res.data}`);
+    }
+  }
+
   const normalizedSearch = searchQuery.trim().toLowerCase();
   const filtered = transactions.filter((tx) => {
     if (ownerFilter !== 'all' && tx.ownerId !== ownerFilter) return false;
@@ -505,6 +520,14 @@ export function TransactionsView({
               </option>
             ))}
           </select>
+
+          <button
+            type="button"
+            onClick={() => void handleExportCsv()}
+            className="rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-700"
+          >
+            {t.transactions.exportCsvButton}
+          </button>
         </div>
 
         {filtered.length === 0 ? (

@@ -129,6 +129,45 @@ export function SettingsView({
     onFullRefresh();
   }
 
+  // Exports a full portable JSON snapshot via Electron native save dialog.
+  async function handleExportBackup(): Promise<void> {
+    if (!window.api) return;
+    setDataError(null);
+    setDataMessage(null);
+    setBusyAction(true);
+
+    const res = await window.api.exportBackupJson();
+    setBusyAction(false);
+
+    if (!res.ok) {
+      setDataError(res.error);
+      return;
+    }
+    if (res.data) {
+      setDataMessage(`${t.settings.exportBackupSuccess}: ${res.data}`);
+    }
+  }
+
+  // Restores a full JSON backup atomically and refreshes all app state.
+  async function handleImportBackup(): Promise<void> {
+    if (!window.api) return;
+    setDataError(null);
+    setDataMessage(null);
+    setBusyAction(true);
+
+    const res = await window.api.importBackupJson();
+    setBusyAction(false);
+
+    if (!res.ok) {
+      setDataError(res.error);
+      return;
+    }
+    if (res.data) {
+      setDataMessage(t.settings.importBackupSuccess);
+      onFullRefresh();
+    }
+  }
+
   // Creates a custom income or expense category.
   async function handleAddCategory(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
@@ -404,6 +443,24 @@ export function SettingsView({
             className="rounded-md border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-200 transition hover:bg-slate-700 disabled:opacity-50"
           >
             {t.settings.seedButton}
+          </button>
+
+          <button
+            type="button"
+            disabled={busyAction}
+            onClick={() => void handleExportBackup()}
+            className="rounded-md bg-sky-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-sky-500 disabled:opacity-50"
+          >
+            {t.settings.exportBackupButton}
+          </button>
+
+          <button
+            type="button"
+            disabled={busyAction}
+            onClick={() => void handleImportBackup()}
+            className="rounded-md border border-sky-500/40 bg-sky-500/10 px-4 py-2 text-xs font-semibold text-sky-300 transition hover:bg-sky-500/20 disabled:opacity-50"
+          >
+            {t.settings.importBackupButton}
           </button>
         </div>
       </section>

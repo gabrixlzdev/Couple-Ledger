@@ -4,18 +4,18 @@
 
 A local-first Windows desktop application (`.exe`) for two partners to plan monthly budgets, split shared household expenses, project credit card installments, and simulate debt payoff strategies.
 
-> **Status:** **v1.1.0 Released** — All 4 phases complete: 6 interactive desktop screens (Dashboard, Transactions & Installments, Monthly Planning, Debts CRUD + Simulator, Goals CRUD, and Settings/Categories CRUD) wired end-to-end with SQLite, `.env` personalization, `EN`/`PT-BR` localization, Windows `.exe` installer, and `24` test files (`103` passing tests). See [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) and [docs/ROADMAP.md](./docs/ROADMAP.md).
+> **Status:** **v1.2.0 Released** — All 4 phases + `v1.2.0` feature pack complete: 6 interactive desktop screens with Couple Settlement, 50/30/20 rule breakdown, 6-month cashflow trend chart, editable/searchable transactions, recurring templates, copy-previous-month budgets, JSON backup/restore, CSV export, `.env` personalization, `EN`/`PT-BR` localization, Windows `.exe` installer, and `25` test files (`107` passing tests). See [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) and [docs/ROADMAP.md](./docs/ROADMAP.md).
 
 ---
 
 ## Core Features
 
-- **Monthly Dashboard:** KPI summary cards, Expenses by Category (Donut), Expenses by Owner (Pie), and Planned vs. Actual category progress bars.
-- **Transactions & Credit Card Installments:** Add, filter (by owner/category), and delete income/expenses with automatic `1x–24x` installment projection across future months.
-- **Monthly Category Budgets:** Set or adjust monthly spending limits per category with live remaining / over-budget tracking.
+- **Monthly Dashboard:** KPI summary cards, Expenses by Category (Donut), Expenses by Owner (Pie), **Couple Monthly Split & Responsibility** (integer-cent `Money.allocate`), **50/30/20 Rule Breakdown**, **6-Month Income vs. Expenses Trend** bar chart, and Planned vs. Actual category progress bars.
+- **Transactions, Installments & Recurring Bills:** Add, **edit**, **search**, filter (by owner/category), delete, and **export to CSV** (`UTF-8 BOM` for Excel) with automatic `1x–24x` installment projection and reusable **Recurring Monthly Templates**.
+- **Monthly Category Budgets:** Set or adjust monthly spending limits per category, **copy budgets from the previous month** in one click, and track remaining / over-budget status live.
 - **Pending Debts & Payoff Simulator:** Full CRUD (add debt, record payments, delete) plus side-by-side **Snowball vs. Avalanche** payoff comparison.
 - **Couple Goals & Wishlist:** Create goals with priority badges & target months, contribute savings (auto-completing at 100%), and delete entries.
-- **Household Settings, Categories & `.env` Personalization:** Rename partners, adjust default shared splits, add/delete custom categories, switch `EN` ↔ `PT-BR` & `YYYY-MM-DD` ↔ `DD/MM/YYYY`, and clear demo data in one click.
+- **Household Settings, Categories, Backups & `.env`:** Rename partners, adjust default shared splits, add/delete custom categories, **Export/Restore full JSON backups**, switch `EN` ↔ `PT-BR` & `YYYY-MM-DD` ↔ `DD/MM/YYYY`, and clear demo data in one click.
 
 ---
 
