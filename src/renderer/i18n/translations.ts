@@ -62,6 +62,11 @@ export interface Translations {
     readonly filterAllCategories: string;
     readonly emptyList: string;
     readonly deleteButton: string;
+    readonly editTitle: string;
+    readonly editButton: string;
+    readonly updateButton: string;
+    readonly cancelEditButton: string;
+    readonly searchPlaceholder: string;
   };
   readonly budgets: {
     readonly title: string;
@@ -256,6 +261,11 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       filterAllCategories: 'All categories',
       emptyList: 'No transactions match the current filter for this month.',
       deleteButton: 'Delete',
+      editTitle: 'Edit Transaction',
+      editButton: 'Edit',
+      updateButton: 'Update Transaction',
+      cancelEditButton: 'Cancel',
+      searchPlaceholder: 'Search description...',
     },
     budgets: {
       title: 'Monthly Category Budgets',
@@ -453,6 +463,11 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       filterAllCategories: 'Todas as categorias',
       emptyList: 'Nenhuma transação encontrada para este mês/filtro.',
       deleteButton: 'Excluir',
+      editTitle: 'Editar Transação',
+      editButton: 'Editar',
+      updateButton: 'Atualizar Transação',
+      cancelEditButton: 'Cancelar',
+      searchPlaceholder: 'Buscar por descrição...',
     },
     budgets: {
       title: 'Orçamento Mensal por Categoria',

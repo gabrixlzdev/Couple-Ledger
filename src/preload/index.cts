@@ -22,6 +22,9 @@ const api: CoupleLedgerApi = {
   // Creates a single transaction or projected credit card installments.
   addTransaction: (input) => ipcRenderer.invoke('transactions:add', input),
 
+  // Updates an existing transaction by id.
+  updateTransaction: (input) => ipcRenderer.invoke('transactions:update', input),
+
   // Deletes a transaction by id.
   deleteTransaction: (id) => ipcRenderer.invoke('transactions:delete', id),
 

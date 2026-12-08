@@ -104,6 +104,16 @@ export interface AddTransactionRequest {
   readonly totalInstallments?: number;
 }
 
+export interface UpdateTransactionRequest {
+  readonly id: string;
+  readonly description: string;
+  readonly amountCents: number;
+  readonly type: 'income' | 'expense';
+  readonly categoryId: string;
+  readonly ownerId: string;
+  readonly occurredOn: string;
+}
+
 export interface UpsertBudgetRequest {
   readonly month: string;
   readonly categoryId: string;
@@ -177,6 +187,8 @@ export interface CoupleLedgerApi {
   listTransactionsByMonth: (yearMonth: string) => Promise<IpcResult<TransactionDto[]>>;
   /** Adds a single transaction or projected credit card installments. */
   addTransaction: (input: AddTransactionRequest) => Promise<IpcResult<TransactionDto[]>>;
+  /** Updates an existing transaction while preserving any installment metadata. */
+  updateTransaction: (input: UpdateTransactionRequest) => Promise<IpcResult<TransactionDto>>;
   /** Deletes a transaction by id. */
   deleteTransaction: (id: string) => Promise<IpcResult<void>>;
   /** Creates or updates a planned monthly budget for a category. */

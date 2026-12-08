@@ -54,10 +54,12 @@ export function TransactionsView({
   const [totalInstallments, setTotalInstallments] = useState<number>(1);
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   // Filter controls for the transaction list.
   const [ownerFilter, setOwnerFilter] = useState<string>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState<string>('');
 
   const ownerMap = new Map(owners.map((o) => [o.id, getOwnerDisplayName(o, language)]));
   const categoryMap = new Map(categories.map((c) => [c.id, c]));
@@ -65,6 +67,30 @@ export function TransactionsView({
   // Keep form dropdown defaults valid if bootstrap finished loading after mount.
   const effectiveCategoryId = categoryId || categories[0]?.id || '';
   const effectiveOwnerId = ownerId || owners[0]?.id || '';
+
+  // Populates the top form to edit an existing transaction in place.
+  function startEditing(tx: TransactionDto): void {
+    setFormError(null);
+    setEditingId(tx.id);
+    setDescription(tx.description);
+    const whole = Math.floor(tx.amountCents / 100);
+    const frac = String(tx.amountCents % 100).padStart(2, '0');
+    setAmountInput(`${whole}.${frac}`);
+    setType(tx.type);
+    setCategoryId(tx.categoryId);
+    setOwnerId(tx.ownerId);
+    setOccurredOn(tx.occurredOn);
+    setTotalInstallments(1);
+  }
+
+  function cancelEditing(): void {
+    setEditingId(null);
+    setDescription('');
+    setAmountInput('');
+    setTotalInstallments(1);
+    setOccurredOn(`${selectedMonth}-01`);
+    setFormError(null);
+  }
 
   async function handleSubmit(event: FormEvent): Promise<void> {
     event.preventDefault();
@@ -82,15 +108,25 @@ export function TransactionsView({
     }
 
     setSubmitting(true);
-    const res = await window.api.addTransaction({
-      description,
-      amountCents,
-      type,
-      categoryId: effectiveCategoryId,
-      ownerId: effectiveOwnerId,
-      occurredOn,
-      totalInstallments: type === 'expense' ? totalInstallments : 1,
-    });
+    const res = editingId
+      ? await window.api.updateTransaction({
+          id: editingId,
+          description,
+          amountCents,
+          type,
+          categoryId: effectiveCategoryId,
+          ownerId: effectiveOwnerId,
+          occurredOn,
+        })
+      : await window.api.addTransaction({
+          description,
+          amountCents,
+          type,
+          categoryId: effectiveCategoryId,
+          ownerId: effectiveOwnerId,
+          occurredOn,
+          totalInstallments: type === 'expense' ? totalInstallments : 1,
+        });
     setSubmitting(false);
 
     if (!res.ok) {
@@ -98,7 +134,8 @@ export function TransactionsView({
       return;
     }
 
-    // Reset text fields and refresh parent state so Dashboard & list stay in sync.
+    // Reset form & exit edit mode so Dashboard & list stay in sync.
+    setEditingId(null);
     setDescription('');
     setAmountInput('');
     setTotalInstallments(1);
@@ -115,9 +152,13 @@ export function TransactionsView({
     }
   }
 
+  const normalizedSearch = searchQuery.trim().toLowerCase();
   const filtered = transactions.filter((tx) => {
     if (ownerFilter !== 'all' && tx.ownerId !== ownerFilter) return false;
     if (categoryFilter !== 'all' && tx.categoryId !== categoryFilter) return false;
+    if (normalizedSearch !== '' && !tx.description.toLowerCase().includes(normalizedSearch)) {
+      return false;
+    }
     return true;
   });
 
@@ -125,12 +166,16 @@ export function TransactionsView({
     <section className="space-y-6">
       <h2 className="text-xl font-semibold text-white">{t.nav.transactions}</h2>
 
-      {/* Add Transaction / Installment Purchase Form */}
+      {/* Add / Edit Transaction Form */}
       <form
         onSubmit={(e) => void handleSubmit(e)}
-        className="rounded-xl border border-slate-800 bg-slate-900 p-5"
+        className={`rounded-xl border bg-slate-900 p-5 ${
+          editingId ? 'border-amber-500/60' : 'border-slate-800'
+        }`}
       >
-        <h3 className="mb-4 text-sm font-semibold text-slate-200">{t.transactions.addTitle}</h3>
+        <h3 className="mb-4 text-sm font-semibold text-slate-200">
+          {editingId ? t.transactions.editTitle : t.transactions.addTitle}
+        </h3>
 
         {formError && (
           <p className="mb-4 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
@@ -218,7 +263,7 @@ export function TransactionsView({
         </div>
 
         <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
-          {type === 'expense' && (
+          {!editingId && type === 'expense' ? (
             <label className="flex flex-col gap-1 text-xs text-slate-400">
               {t.transactions.installments}
               <input
@@ -230,21 +275,45 @@ export function TransactionsView({
                 className="w-32 rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none"
               />
             </label>
+          ) : (
+            <span />
           )}
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-50"
-          >
-            {submitting ? t.transactions.saving : t.transactions.saveButton}
-          </button>
+          <div className="flex items-center gap-2">
+            {editingId && (
+              <button
+                type="button"
+                onClick={cancelEditing}
+                className="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-300 hover:bg-slate-800"
+              >
+                {t.transactions.cancelEditButton}
+              </button>
+            )}
+            <button
+              type="submit"
+              disabled={submitting}
+              className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-50"
+            >
+              {submitting
+                ? t.transactions.saving
+                : editingId
+                  ? t.transactions.updateButton
+                  : t.transactions.saveButton}
+            </button>
+          </div>
         </div>
       </form>
 
       {/* Filters & Transaction List */}
       <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
         <div className="mb-4 flex flex-wrap gap-3">
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={t.transactions.searchPlaceholder}
+            className="min-w-52 flex-1 rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white focus:border-emerald-500 focus:outline-none"
+          />
           <select
             value={ownerFilter}
             onChange={(e) => setOwnerFilter(e.target.value)}
@@ -318,13 +387,22 @@ export function TransactionsView({
                         {formatCents(tx.amountCents, language)}
                       </td>
                       <td className="py-2.5 text-right">
-                        <button
-                          type="button"
-                          onClick={() => void handleDelete(tx.id)}
-                          className="rounded px-2 py-1 text-xs text-slate-400 hover:bg-rose-500/15 hover:text-rose-300"
-                        >
-                          {t.transactions.deleteButton}
-                        </button>
+                        <div className="flex justify-end gap-1">
+                          <button
+                            type="button"
+                            onClick={() => startEditing(tx)}
+                            className="rounded px-2 py-1 text-xs text-slate-400 hover:bg-sky-500/15 hover:text-sky-300"
+                          >
+                            {t.transactions.editButton}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void handleDelete(tx.id)}
+                            className="rounded px-2 py-1 text-xs text-slate-400 hover:bg-rose-500/15 hover:text-rose-300"
+                          >
+                            {t.transactions.deleteButton}
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );

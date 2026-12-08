@@ -13,7 +13,7 @@ import { UpsertMonthlyBudget } from '../application/use-cases/UpsertMonthlyBudge
 import { Debt } from '../domain/entities/Debt';
 import { Goal } from '../domain/entities/Goal';
 import { Owner } from '../domain/entities/Owner';
-import { type Transaction } from '../domain/entities/Transaction';
+import { Transaction } from '../domain/entities/Transaction';
 import { calculateCoupleSettlement } from '../domain/services/calculateCoupleSettlement';
 import { Money } from '../domain/value-objects/Money';
 import { seedDemoData } from '../infrastructure/database/seed';
@@ -224,6 +224,48 @@ export function registerIpcHandlers(db: Database.Database): void {
       return result.isLeft()
         ? { ok: false, error: result.value }
         : { ok: true, data: result.value.map(toTransactionDto) };
+    },
+  );
+
+  // Updates an existing transaction after Domain validation (preserves installment metadata).
+  ipcMain.handle(
+    'transactions:update',
+    async (_event, payload: unknown): Promise<IpcResult<TransactionDto>> => {
+      if (
+        !isRecord(payload) ||
+        typeof payload['id'] !== 'string' ||
+        typeof payload['description'] !== 'string' ||
+        typeof payload['amountCents'] !== 'number' ||
+        !Number.isInteger(payload['amountCents']) ||
+        (payload['type'] !== 'income' && payload['type'] !== 'expense') ||
+        typeof payload['categoryId'] !== 'string' ||
+        typeof payload['ownerId'] !== 'string' ||
+        typeof payload['occurredOn'] !== 'string'
+      ) {
+        return { ok: false, error: 'Invalid transaction update payload' };
+      }
+
+      const existing = await txRepo.findById(payload['id']);
+      if (!existing) {
+        return { ok: false, error: 'Transaction not found' };
+      }
+
+      const updatedOrError = Transaction.create({
+        id: existing.id,
+        description: payload['description'],
+        amount: Money.fromCents(payload['amountCents']),
+        type: payload['type'],
+        categoryId: payload['categoryId'],
+        ownerId: payload['ownerId'],
+        occurredOn: payload['occurredOn'],
+        installment: existing.installment,
+      });
+      if (updatedOrError.isLeft()) {
+        return { ok: false, error: updatedOrError.value };
+      }
+
+      await txRepo.save(updatedOrError.value);
+      return { ok: true, data: toTransactionDto(updatedOrError.value) };
     },
   );
 
