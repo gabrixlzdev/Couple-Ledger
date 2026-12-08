@@ -259,6 +259,7 @@ export function App() {
               owners={bootstrap?.owners ?? []}
               language={language}
               t={t}
+              onDataChanged={refreshAllData}
             />
           ) : activeTab === 'goals' ? (
             <GoalsView

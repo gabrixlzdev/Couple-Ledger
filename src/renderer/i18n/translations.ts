@@ -105,6 +105,21 @@ export interface Translations {
     readonly totalPaid: string;
     readonly payoffOrder: string;
     readonly interestSaved: string;
+    readonly addTitle: string;
+    readonly nameLabel: string;
+    readonly namePlaceholder: string;
+    readonly creditorPlaceholder: string;
+    readonly totalLabel: string;
+    readonly remainingLabel: string;
+    readonly interestPercentLabel: string;
+    readonly minPaymentLabel: string;
+    readonly dueDayLabel: string;
+    readonly addButton: string;
+    readonly saving: string;
+    readonly paymentPlaceholder: string;
+    readonly payButton: string;
+    readonly deleteButton: string;
+    readonly invalidValues: string;
   };
   readonly goals: {
     readonly totalTarget: string;
@@ -256,6 +271,22 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       totalPaid: 'Total Paid',
       payoffOrder: 'Payoff Order',
       interestSaved: 'Avalanche saves in interest',
+      addTitle: 'Add New Debt',
+      nameLabel: 'Debt Name',
+      namePlaceholder: 'e.g., Credit Card, Car Loan',
+      creditorPlaceholder: 'e.g., Nubank, Itaú',
+      totalLabel: 'Original Total (R$)',
+      remainingLabel: 'Remaining Balance (R$)',
+      interestPercentLabel: 'Monthly Interest (%)',
+      minPaymentLabel: 'Min. Monthly Payment (R$)',
+      dueDayLabel: 'Due Day (1–31)',
+      addButton: 'Add Debt',
+      saving: 'Saving...',
+      paymentPlaceholder: 'Payment (R$)',
+      payButton: 'Pay',
+      deleteButton: 'Delete',
+      invalidValues:
+        'Please enter valid positive amounts, non-negative interest %, and due day 1–31.',
     },
     goals: {
       totalTarget: 'Total Goal Target',
@@ -407,6 +438,22 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       totalPaid: 'Total Pago',
       payoffOrder: 'Ordem de Quitação',
       interestSaved: 'Avalanche economiza em juros',
+      addTitle: 'Nova Dívida',
+      nameLabel: 'Nome da Dívida',
+      namePlaceholder: 'ex.: Cartão de Crédito, Financiamento',
+      creditorPlaceholder: 'ex.: Nubank, Itaú',
+      totalLabel: 'Valor Original (R$)',
+      remainingLabel: 'Saldo Restante (R$)',
+      interestPercentLabel: 'Juros Mensais (%)',
+      minPaymentLabel: 'Pagamento Mínimo (R$)',
+      dueDayLabel: 'Dia de Vencimento (1–31)',
+      addButton: 'Adicionar Dívida',
+      saving: 'Salvando...',
+      paymentPlaceholder: 'Pagamento (R$)',
+      payButton: 'Pagar',
+      deleteButton: 'Excluir',
+      invalidValues:
+        'Digite valores positivos válidos, juros mensais >= 0% e dia de vencimento entre 1 e 31.',
     },
     goals: {
       totalTarget: 'Meta Total',
