@@ -4,7 +4,7 @@
 
 A local-first Windows desktop application (`.exe`) for two partners to plan monthly budgets, split shared household expenses, project credit card installments, and simulate debt payoff strategies.
 
-> **Status:** **v1.1.0 Complete (Ready for Windows `.exe` Release)** — All 6 interactive desktop screens (Dashboard, Transactions & Installments, Monthly Planning, Debts CRUD + Simulator, Goals CRUD, and Settings/Categories CRUD) are wired end-to-end with SQLite, `.env` personalization, and `EN`/`PT-BR` localization (`24` test files, `103` passing tests). See [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) and [docs/ROADMAP.md](./docs/ROADMAP.md).
+> **Status:** **v1.1.0 Released** — All 4 phases complete: 6 interactive desktop screens (Dashboard, Transactions & Installments, Monthly Planning, Debts CRUD + Simulator, Goals CRUD, and Settings/Categories CRUD) wired end-to-end with SQLite, `.env` personalization, `EN`/`PT-BR` localization, Windows `.exe` installer, and `24` test files (`103` passing tests). See [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) and [docs/ROADMAP.md](./docs/ROADMAP.md).
 
 ---
 
@@ -127,7 +127,10 @@ See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full breakdown.
   - [x] Monthly Planning view (edit category limits, live actual vs. planned progress)
   - [x] Pending Debts & Payoff Simulator view (Snowball vs. Avalanche comparison)
   - [x] Couple Goals & Wishlist view (priority badges, target months, progress bars)
-- [ ] **Phase 4 — `.exe` Release & Documentation Polish**
+- [x] **Phase 4 — `.exe` Release & Documentation Polish**
+  - [x] `.env` personalization, Household Settings, Categories/Debts/Goals CRUD, and built-in `PT-BR` localization
+  - [x] End-to-end Architecture & Program Flow documentation ([docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md))
+  - [x] Windows `.exe` installer built and verified (`Couple Ledger Setup 1.1.0.exe`)
 
 ---
 
