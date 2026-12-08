@@ -24,6 +24,10 @@
   "build": {
     "appId": "com.gabrixlzdev.coupleledger",
     "productName": "Couple Ledger",
+    "npmRebuild": false,
+    "asarUnpack": [
+      "node_modules/better-sqlite3/prebuilds/**"
+    ],
     "directories": {
       "output": "release"
     },
