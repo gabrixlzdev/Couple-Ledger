@@ -35,6 +35,26 @@ export interface Translations {
     readonly overBudget: string;
     readonly remaining: string;
   };
+  readonly transactions: {
+    readonly addTitle: string;
+    readonly description: string;
+    readonly descriptionPlaceholder: string;
+    readonly amount: string;
+    readonly type: string;
+    readonly expense: string;
+    readonly income: string;
+    readonly category: string;
+    readonly owner: string;
+    readonly date: string;
+    readonly installments: string;
+    readonly saveButton: string;
+    readonly saving: string;
+    readonly invalidAmount: string;
+    readonly filterAllOwners: string;
+    readonly filterAllCategories: string;
+    readonly emptyList: string;
+    readonly deleteButton: string;
+  };
   readonly status: {
     readonly loading: string;
     readonly browserPreview: string;
@@ -76,6 +96,26 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       overBudget: 'Over budget',
       remaining: 'Remaining',
     },
+    transactions: {
+      addTitle: 'Add Transaction',
+      description: 'Description',
+      descriptionPlaceholder: 'e.g., Supermarket, Electricity, Salary',
+      amount: 'Amount (R$)',
+      type: 'Type',
+      expense: 'Expense',
+      income: 'Income',
+      category: 'Category',
+      owner: 'Owner',
+      date: 'Date',
+      installments: 'Installments (1x–24x)',
+      saveButton: 'Save Transaction',
+      saving: 'Saving...',
+      invalidAmount: 'Enter a valid positive amount (e.g., 125.50 or 125,50).',
+      filterAllOwners: 'All owners',
+      filterAllCategories: 'All categories',
+      emptyList: 'No transactions match the current filter for this month.',
+      deleteButton: 'Delete',
+    },
     status: {
       loading: 'Loading monthly data from SQLite...',
       browserPreview: 'Browser Preview Mode — run `npm run dev` to connect SQLite via Electron.',
@@ -114,6 +154,26 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       actual: 'Realizado',
       overBudget: 'Acima do limite',
       remaining: 'Restante',
+    },
+    transactions: {
+      addTitle: 'Nova Transação',
+      description: 'Descrição',
+      descriptionPlaceholder: 'ex.: Supermercado, Luz, Salário',
+      amount: 'Valor (R$)',
+      type: 'Tipo',
+      expense: 'Despesa',
+      income: 'Receita',
+      category: 'Categoria',
+      owner: 'Responsável',
+      date: 'Data',
+      installments: 'Parcelas (1x–24x)',
+      saveButton: 'Salvar Transação',
+      saving: 'Salvando...',
+      invalidAmount: 'Digite um valor positivo válido (ex.: 125,50 ou 125.50).',
+      filterAllOwners: 'Todos os responsáveis',
+      filterAllCategories: 'Todas as categorias',
+      emptyList: 'Nenhuma transação encontrada para este mês/filtro.',
+      deleteButton: 'Excluir',
     },
     status: {
       loading: 'Carregando dados mensais do SQLite...',

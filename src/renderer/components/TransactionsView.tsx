@@ -1,0 +1,330 @@
+/**
+ * Interactive Transactions & Credit Card Installments view (Renderer layer).
+ * Lets the couple add single or multi-installment transactions, filter by owner/category,
+ * and delete entries while keeping all validation & persistence in Electron Main.
+ */
+import { type FormEvent, useState } from 'react';
+import type { CategoryDto, OwnerDto, TransactionDto } from '../../preload/api.d.ts';
+import {
+  type DateFormat,
+  formatCents,
+  formatIsoDate,
+  type Language,
+  parseCurrencyToCents,
+} from '../formatters';
+import { type Translations } from '../i18n/translations';
+
+interface TransactionsViewProps {
+  readonly selectedMonth: string;
+  readonly transactions: readonly TransactionDto[];
+  readonly owners: readonly OwnerDto[];
+  readonly categories: readonly CategoryDto[];
+  readonly language: Language;
+  readonly dateFormat: DateFormat;
+  readonly t: Translations;
+  readonly onDataChanged: () => void;
+}
+
+export function TransactionsView({
+  selectedMonth,
+  transactions,
+  owners,
+  categories,
+  language,
+  dateFormat,
+  t,
+  onDataChanged,
+}: TransactionsViewProps) {
+  // Controlled form state for adding a new transaction or installment purchase.
+  const [description, setDescription] = useState<string>('');
+  const [amountInput, setAmountInput] = useState<string>('');
+  const [type, setType] = useState<'expense' | 'income'>('expense');
+  const [categoryId, setCategoryId] = useState<string>(categories[0]?.id ?? '');
+  const [ownerId, setOwnerId] = useState<string>(owners[0]?.id ?? '');
+  const [occurredOn, setOccurredOn] = useState<string>(`${selectedMonth}-01`);
+  const [totalInstallments, setTotalInstallments] = useState<number>(1);
+  const [submitting, setSubmitting] = useState<boolean>(false);
+  const [formError, setFormError] = useState<string | null>(null);
+
+  // Filter controls for the transaction list.
+  const [ownerFilter, setOwnerFilter] = useState<string>('all');
+  const [categoryFilter, setCategoryFilter] = useState<string>('all');
+
+  const ownerMap = new Map(owners.map((o) => [o.id, o.name]));
+  const categoryMap = new Map(categories.map((c) => [c.id, c]));
+
+  // Keep form dropdown defaults valid if bootstrap finished loading after mount.
+  const effectiveCategoryId = categoryId || categories[0]?.id || '';
+  const effectiveOwnerId = ownerId || owners[0]?.id || '';
+
+  async function handleSubmit(event: FormEvent): Promise<void> {
+    event.preventDefault();
+    setFormError(null);
+
+    if (!window.api) {
+      setFormError(t.status.browserPreview);
+      return;
+    }
+
+    const amountCents = parseCurrencyToCents(amountInput);
+    if (amountCents === null) {
+      setFormError(t.transactions.invalidAmount);
+      return;
+    }
+
+    setSubmitting(true);
+    const res = await window.api.addTransaction({
+      description,
+      amountCents,
+      type,
+      categoryId: effectiveCategoryId,
+      ownerId: effectiveOwnerId,
+      occurredOn,
+      totalInstallments: type === 'expense' ? totalInstallments : 1,
+    });
+    setSubmitting(false);
+
+    if (!res.ok) {
+      setFormError(res.error);
+      return;
+    }
+
+    // Reset text fields and refresh parent state so Dashboard & list stay in sync.
+    setDescription('');
+    setAmountInput('');
+    setTotalInstallments(1);
+    onDataChanged();
+  }
+
+  async function handleDelete(id: string): Promise<void> {
+    if (!window.api) return;
+    const res = await window.api.deleteTransaction(id);
+    if (res.ok) {
+      onDataChanged();
+    } else {
+      setFormError(res.error);
+    }
+  }
+
+  const filtered = transactions.filter((tx) => {
+    if (ownerFilter !== 'all' && tx.ownerId !== ownerFilter) return false;
+    if (categoryFilter !== 'all' && tx.categoryId !== categoryFilter) return false;
+    return true;
+  });
+
+  return (
+    <section className="space-y-6">
+      <h2 className="text-xl font-semibold text-white">{t.nav.transactions}</h2>
+
+      {/* Add Transaction / Installment Purchase Form */}
+      <form
+        onSubmit={(e) => void handleSubmit(e)}
+        className="rounded-xl border border-slate-800 bg-slate-900 p-5"
+      >
+        <h3 className="mb-4 text-sm font-semibold text-slate-200">{t.transactions.addTitle}</h3>
+
+        {formError && (
+          <p className="mb-4 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+            {formError}
+          </p>
+        )}
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <label className="flex flex-col gap-1 text-xs text-slate-400">
+            {t.transactions.description}
+            <input
+              type="text"
+              required
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder={t.transactions.descriptionPlaceholder}
+              className="rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none"
+            />
+          </label>
+
+          <label className="flex flex-col gap-1 text-xs text-slate-400">
+            {t.transactions.amount}
+            <input
+              type="text"
+              required
+              value={amountInput}
+              onChange={(e) => setAmountInput(e.target.value)}
+              placeholder="125,50"
+              className="rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none"
+            />
+          </label>
+
+          <label className="flex flex-col gap-1 text-xs text-slate-400">
+            {t.transactions.type}
+            <select
+              value={type}
+              onChange={(e) => setType(e.target.value as 'expense' | 'income')}
+              className="rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none"
+            >
+              <option value="expense">{t.transactions.expense}</option>
+              <option value="income">{t.transactions.income}</option>
+            </select>
+          </label>
+
+          <label className="flex flex-col gap-1 text-xs text-slate-400">
+            {t.transactions.category}
+            <select
+              value={effectiveCategoryId}
+              onChange={(e) => setCategoryId(e.target.value)}
+              className="rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none"
+            >
+              {categories.map((cat) => (
+                <option key={cat.id} value={cat.id}>
+                  {cat.name}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="flex flex-col gap-1 text-xs text-slate-400">
+            {t.transactions.owner}
+            <select
+              value={effectiveOwnerId}
+              onChange={(e) => setOwnerId(e.target.value)}
+              className="rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none"
+            >
+              {owners.map((owner) => (
+                <option key={owner.id} value={owner.id}>
+                  {owner.name}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="flex flex-col gap-1 text-xs text-slate-400">
+            {t.transactions.date}
+            <input
+              type="date"
+              required
+              value={occurredOn}
+              onChange={(e) => setOccurredOn(e.target.value)}
+              className="rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none"
+            />
+          </label>
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
+          {type === 'expense' && (
+            <label className="flex flex-col gap-1 text-xs text-slate-400">
+              {t.transactions.installments}
+              <input
+                type="number"
+                min={1}
+                max={24}
+                value={totalInstallments}
+                onChange={(e) => setTotalInstallments(Math.max(1, Number(e.target.value)))}
+                className="w-32 rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none"
+              />
+            </label>
+          )}
+
+          <button
+            type="submit"
+            disabled={submitting}
+            className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-50"
+          >
+            {submitting ? t.transactions.saving : t.transactions.saveButton}
+          </button>
+        </div>
+      </form>
+
+      {/* Filters & Transaction List */}
+      <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
+        <div className="mb-4 flex flex-wrap gap-3">
+          <select
+            value={ownerFilter}
+            onChange={(e) => setOwnerFilter(e.target.value)}
+            className="rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white"
+          >
+            <option value="all">{t.transactions.filterAllOwners}</option>
+            {owners.map((owner) => (
+              <option key={owner.id} value={owner.id}>
+                {owner.name}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value)}
+            className="rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white"
+          >
+            <option value="all">{t.transactions.filterAllCategories}</option>
+            {categories.map((cat) => (
+              <option key={cat.id} value={cat.id}>
+                {cat.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {filtered.length === 0 ? (
+          <p className="py-8 text-center text-sm text-slate-500">{t.transactions.emptyList}</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-slate-800 text-xs text-slate-400">
+                <tr>
+                  <th className="py-2 pr-4">{t.transactions.date}</th>
+                  <th className="py-2 pr-4">{t.transactions.description}</th>
+                  <th className="py-2 pr-4">{t.transactions.category}</th>
+                  <th className="py-2 pr-4">{t.transactions.owner}</th>
+                  <th className="py-2 pr-4 text-right">{t.transactions.amount}</th>
+                  <th className="py-2 text-right"></th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800/60">
+                {filtered.map((tx) => {
+                  const cat = categoryMap.get(tx.categoryId);
+                  return (
+                    <tr key={tx.id} className="hover:bg-slate-800/30">
+                      <td className="py-2.5 pr-4 font-mono text-xs text-slate-400">
+                        {formatIsoDate(tx.occurredOn, dateFormat)}
+                      </td>
+                      <td className="py-2.5 pr-4 font-medium text-slate-100">
+                        {tx.description}
+                        {tx.installment && (
+                          <span className="ml-2 rounded bg-violet-500/15 px-1.5 py-0.5 text-[11px] font-semibold text-violet-300">
+                            {tx.installment.number}/{tx.installment.total}
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-2.5 pr-4 text-xs text-slate-300">
+                        {cat?.name ?? tx.categoryId}
+                      </td>
+                      <td className="py-2.5 pr-4 text-xs text-slate-300">
+                        {ownerMap.get(tx.ownerId) ?? tx.ownerId}
+                      </td>
+                      <td
+                        className={`py-2.5 pr-4 text-right font-mono font-semibold ${
+                          tx.type === 'income' ? 'text-emerald-400' : 'text-rose-400'
+                        }`}
+                      >
+                        {tx.type === 'income' ? '+' : '-'}
+                        {formatCents(tx.amountCents, language)}
+                      </td>
+                      <td className="py-2.5 text-right">
+                        <button
+                          type="button"
+                          onClick={() => void handleDelete(tx.id)}
+                          className="rounded px-2 py-1 text-xs text-slate-400 hover:bg-rose-500/15 hover:text-rose-300"
+                        >
+                          {t.transactions.deleteButton}
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

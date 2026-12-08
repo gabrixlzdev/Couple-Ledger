@@ -2,7 +2,6 @@
  * Pure presentation formatters for the Renderer UI.
  * Converts canonical integer cents and ISO YYYY-MM-DD dates into user-selected display formats.
  */
-
 export type Language = 'en' | 'pt-BR';
 export type DateFormat = 'ISO' | 'BR'; // 'ISO' = YYYY-MM-DD, 'BR' = DD/MM/YYYY
 
@@ -27,4 +26,18 @@ export function formatIsoDate(isoDate: string, dateFormat: DateFormat): string {
     return isoDate;
   }
   return `${day}/${month}/${year}`;
+}
+
+export function parseCurrencyToCents(raw: string): number | null {
+  const normalized = raw.trim().replace(',', '.');
+  if (!/^\d+(\.\d{1,2})?$/.test(normalized)) {
+    return null;
+  }
+  const [whole = '0', frac = ''] = normalized.split('.');
+  const cents = Number(whole) * 100 + Number(frac.padEnd(2, '0'));
+  if (!Number.isSafeInteger(cents) || cents <= 0) {
+    return null;
+  } else {
+    return cents;
+  }
 }

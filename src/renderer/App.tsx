@@ -2,9 +2,10 @@
  * Root React component (Renderer layer).
  * Manages UI navigation, EN/PT-BR & ISO/BR preferences, and loads monthly data via window.api.
  */
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { BootstrapDataDto, MonthlySummaryDto, TransactionDto } from '../preload/api.d.ts';
 import { DashboardView } from './components/DashboardView';
+import { TransactionsView } from './components/TransactionsView';
 import { type DateFormat, formatIsoDate, type Language } from './formatters';
 import { TRANSLATIONS } from './i18n/translations';
 
@@ -43,8 +44,8 @@ export function App() {
     });
   }, []);
 
-  // Re-fetch monthly summary and transactions every time selectedMonth changes.
-  useEffect(() => {
+  // Reusable loader for the active month's summary and transactions.
+  const refreshMonthData = useCallback(() => {
     if (!window.api) {
       return;
     }
@@ -71,6 +72,11 @@ export function App() {
       setLoading(false);
     });
   }, [selectedMonth]);
+
+  // Re-fetch monthly summary and transactions every time selectedMonth changes.
+  useEffect(() => {
+    refreshMonthData();
+  }, [refreshMonthData]);
 
   const navItems: { id: TabId; label: string }[] = [
     { id: 'dashboard', label: t.nav.dashboard },
@@ -211,6 +217,17 @@ export function App() {
               language={language}
               t={t}
               loading={loading}
+            />
+          ) : activeTab === 'transactions' ? (
+            <TransactionsView
+              selectedMonth={selectedMonth}
+              transactions={transactions}
+              owners={bootstrap?.owners ?? []}
+              categories={bootstrap?.categories ?? []}
+              language={language}
+              dateFormat={dateFormat}
+              t={t}
+              onDataChanged={refreshMonthData}
             />
           ) : (
             <section className="rounded-xl border border-slate-800 bg-slate-900 p-6">

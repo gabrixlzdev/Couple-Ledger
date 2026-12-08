@@ -2,7 +2,7 @@
  * Unit tests for Renderer presentation formatters (BRL currency localization and ISO/BR dates).
  */
 import { describe, expect, it } from 'vitest';
-import { formatCents, formatIsoDate } from '../../src/renderer/formatters';
+import { formatCents, formatIsoDate, parseCurrencyToCents } from '../../src/renderer/formatters';
 
 describe('Renderer formatters', () => {
   it('formats integer cents into BRL currency for pt-BR and en locales', () => {
@@ -21,5 +21,19 @@ describe('Renderer formatters', () => {
     expect(formatIsoDate('2026-12-07', 'BR')).toBe('07/12/2026');
     expect(formatIsoDate('2026-12', 'BR')).toBe('2026-12');
     expect(formatIsoDate('invalid', 'BR')).toBe('invalid');
+  });
+
+  it('parses US and BR currency input strings into exact integer cents without float drift', () => {
+    expect(parseCurrencyToCents('10.50')).toBe(1050);
+    expect(parseCurrencyToCents('10,50')).toBe(1050);
+    expect(parseCurrencyToCents(' 100 ')).toBe(10000);
+    expect(parseCurrencyToCents('10,5')).toBe(1050);
+    expect(parseCurrencyToCents('19.99')).toBe(1999);
+
+    expect(parseCurrencyToCents('')).toBeNull();
+    expect(parseCurrencyToCents('abc')).toBeNull();
+    expect(parseCurrencyToCents('-5')).toBeNull();
+    expect(parseCurrencyToCents('0')).toBeNull();
+    expect(parseCurrencyToCents('10.123')).toBeNull();
   });
 });
