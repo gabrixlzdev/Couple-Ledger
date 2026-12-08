@@ -6,6 +6,8 @@ import { useCallback, useEffect, useState } from 'react';
 import type { BootstrapDataDto, MonthlySummaryDto, TransactionDto } from '../preload/api.d.ts';
 import { BudgetsView } from './components/BudgetsView';
 import { DashboardView } from './components/DashboardView';
+import { DebtsView } from './components/DebtsView';
+import { GoalsView } from './components/GoalsView';
 import { TransactionsView } from './components/TransactionsView';
 import { type DateFormat, formatIsoDate, type Language } from './formatters';
 import { TRANSLATIONS } from './i18n/translations';
@@ -239,11 +241,20 @@ export function App() {
               t={t}
               onDataChanged={refreshMonthData}
             />
+          ) : activeTab === 'debts' ? (
+            <DebtsView
+              debts={bootstrap?.debts ?? []}
+              owners={bootstrap?.owners ?? []}
+              language={language}
+              t={t}
+            />
           ) : (
-            <section className="rounded-xl border border-slate-800 bg-slate-900 p-6">
-              <h2 className="text-xl font-semibold text-white">{t.nav[activeTab]}</h2>
-              <p className="mt-2 text-sm text-slate-400">{t.status.comingNext}</p>
-            </section>
+            <GoalsView
+              goals={bootstrap?.goals ?? []}
+              owners={bootstrap?.owners ?? []}
+              language={language}
+              t={t}
+            />
           )}
         </main>
       </div>

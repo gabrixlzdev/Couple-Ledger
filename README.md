@@ -4,7 +4,7 @@
 
 A local-first Windows desktop application (`.exe`) for two partners to plan monthly budgets, split shared household expenses, project credit card installments, and simulate debt payoff strategies.
 
-> **Status:** **Phase 3 In Progress (Electron IPC & React UI)** — Phase 0, Phase 1, and Phase 2 complete; Phase 3 Dashboard and Transactions views live (`22` test files, `97` passing tests). See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full milestone breakdown.
+> **Status:** **v1.0 Feature Complete (Phase 3 Done — Ready for `.exe` Packaging & Polish)** — All 5 interactive desktop screens (Dashboard, Transactions & Installments, Monthly Planning, Pending Debts Simulator, and Couple Goals) are wired end-to-end with SQLite (`22` test files, `98` passing tests). See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full milestone breakdown.
 
 ---
 
@@ -91,13 +91,14 @@ See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full breakdown.
   - [x] Concrete SQLite repositories (`SqliteOwner`, `SqliteTransaction`, `SqliteMonthlyBudget`, `SqliteDebt`, `SqliteGoal`) + integration tests
   - [x] Application Use Cases (`AddTransaction`, `GetMonthlySummary`, `UpsertMonthlyBudget`, `SimulateDebtPayoffUseCase`) + unit tests
   - [x] Idempotent fictitious demo data seeder (`seedDemoData`) + integration test
-- [ ] **Phase 3 — Electron IPC & React UI**
+- [x] **Phase 3 — Electron IPC & React UI**
   - [x] Typed Preload (`contextBridge`) and validated Main IPC handlers wired to SQLite & Use Cases
   - [x] UI preferences (`EN`/`PT-BR`, `YYYY-MM-DD`/`DD/MM/YYYY`), formatters + tests, and navigation shell
   - [x] Monthly Dashboard with Recharts (Donut by category, Pie by owner, Planned vs. Actual)
   - [x] Interactive Transactions & Installments view (add, filter by owner/category, delete)
   - [x] Monthly Planning view (edit category limits, live actual vs. planned progress)
-  - [ ] Pending Debts Simulator and Goals views
+  - [x] Pending Debts & Payoff Simulator view (Snowball vs. Avalanche comparison)
+  - [x] Couple Goals & Wishlist view (priority badges, target months, progress bars)
 - [ ] **Phase 4 — `.exe` Release & Documentation Polish**
 
 ---

@@ -2,7 +2,12 @@
  * Unit tests for Renderer presentation formatters (BRL currency localization and ISO/BR dates).
  */
 import { describe, expect, it } from 'vitest';
-import { formatCents, formatIsoDate, parseCurrencyToCents } from '../../src/renderer/formatters';
+import {
+  formatBpsAsPercent,
+  formatCents,
+  formatIsoDate,
+  parseCurrencyToCents,
+} from '../../src/renderer/formatters';
 
 describe('Renderer formatters', () => {
   it('formats integer cents into BRL currency for pt-BR and en locales', () => {
@@ -35,5 +40,12 @@ describe('Renderer formatters', () => {
     expect(parseCurrencyToCents('-5')).toBeNull();
     expect(parseCurrencyToCents('0')).toBeNull();
     expect(parseCurrencyToCents('10.123')).toBeNull();
+  });
+
+  it('formats basis points as localized percentage strings', () => {
+    expect(formatBpsAsPercent(250, 'en')).toBe('2.50%');
+    expect(formatBpsAsPercent(250, 'pt-BR')).toBe('2,50%');
+    expect(formatBpsAsPercent(1299, 'en')).toBe('12.99%');
+    expect(formatBpsAsPercent(0, 'en')).toBe('0.00%');
   });
 });

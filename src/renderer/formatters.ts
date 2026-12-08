@@ -41,3 +41,11 @@ export function parseCurrencyToCents(raw: string): number | null {
     return cents;
   }
 }
+
+/**
+ * Formats integer basis points into a percentage string (e.g., 250 -> "2.50%", 1299 -> "12.99%").
+ */
+export function formatBpsAsPercent(bps: number, language: Language): string {
+  const value = (bps / 100).toFixed(2);
+  return language === 'pt-BR' ? `${value.replace('.', ',')}%` : `${value}%`;
+}

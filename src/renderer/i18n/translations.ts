@@ -76,6 +76,52 @@ export interface Translations {
       readonly savings: string;
     };
   };
+  readonly debts: {
+    readonly totalRemaining: string;
+    readonly totalMinimum: string;
+    readonly activeCount: string;
+    readonly listTitle: string;
+    readonly emptyList: string;
+    readonly creditor: string;
+    readonly remaining: string;
+    readonly interestRate: string;
+    readonly minPayment: string;
+    readonly dueDay: string;
+    readonly statusActive: string;
+    readonly statusPaidOff: string;
+    readonly simulatorTitle: string;
+    readonly simulatorSubtitle: string;
+    readonly monthlyBudget: string;
+    readonly simulateButton: string;
+    readonly simulating: string;
+    readonly invalidBudget: string;
+    readonly snowball: string;
+    readonly snowballDesc: string;
+    readonly avalanche: string;
+    readonly avalancheDesc: string;
+    readonly monthsToPayoff: string;
+    readonly totalInterest: string;
+    readonly totalPaid: string;
+    readonly payoffOrder: string;
+    readonly interestSaved: string;
+  };
+  readonly goals: {
+    readonly totalTarget: string;
+    readonly totalSaved: string;
+    readonly totalRemaining: string;
+    readonly listTitle: string;
+    readonly emptyList: string;
+    readonly targetMonth: string;
+    readonly noTargetMonth: string;
+    readonly savedOf: string;
+    readonly completed: string;
+    readonly planned: string;
+    readonly priorities: {
+      readonly high: string;
+      readonly medium: string;
+      readonly low: string;
+    };
+  };
   readonly status: {
     readonly loading: string;
     readonly browserPreview: string;
@@ -158,6 +204,53 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         savings: 'Savings',
       },
     },
+    debts: {
+      totalRemaining: 'Total Remaining Debt',
+      totalMinimum: 'Minimum Monthly Payments',
+      activeCount: 'Active Debts',
+      listTitle: 'Pending Debts',
+      emptyList: 'No debts recorded.',
+      creditor: 'Creditor',
+      remaining: 'Remaining',
+      interestRate: 'Monthly Interest',
+      minPayment: 'Min. Payment',
+      dueDay: 'Due Day',
+      statusActive: 'Active',
+      statusPaidOff: 'Paid off',
+      simulatorTitle: 'Payoff Strategy Simulator (Snowball vs. Avalanche)',
+      simulatorSubtitle:
+        'Enter a monthly debt budget to compare payoff timelines and total interest.',
+      monthlyBudget: 'Monthly Debt Budget (R$)',
+      simulateButton: 'Compare Strategies',
+      simulating: 'Simulating...',
+      invalidBudget: 'Enter a valid positive monthly budget (e.g., 1200.00 or 1200,00).',
+      snowball: 'Snowball',
+      snowballDesc: 'Smallest balance first for quick wins',
+      avalanche: 'Avalanche',
+      avalancheDesc: 'Highest interest rate first to minimize interest',
+      monthsToPayoff: 'Months to Payoff',
+      totalInterest: 'Total Interest Paid',
+      totalPaid: 'Total Paid',
+      payoffOrder: 'Payoff Order',
+      interestSaved: 'Avalanche saves in interest',
+    },
+    goals: {
+      totalTarget: 'Total Goal Target',
+      totalSaved: 'Total Saved',
+      totalRemaining: 'Still Needed',
+      listTitle: 'Couple Goals & Wishlist',
+      emptyList: 'No goals recorded yet.',
+      targetMonth: 'Target',
+      noTargetMonth: 'Flexible date',
+      savedOf: 'of',
+      completed: 'Completed',
+      planned: 'In progress',
+      priorities: {
+        high: 'High priority',
+        medium: 'Medium priority',
+        low: 'Low priority',
+      },
+    },
     status: {
       loading: 'Loading monthly data from SQLite...',
       browserPreview: 'Browser Preview Mode — run `npm run dev` to connect SQLite via Electron.',
@@ -236,6 +329,53 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         needs: 'Essencial',
         wants: 'Desejos',
         savings: 'Poupança',
+      },
+    },
+    debts: {
+      totalRemaining: 'Saldo Devedor Total',
+      totalMinimum: 'Pagamentos Mínimos Mensais',
+      activeCount: 'Dívidas Ativas',
+      listTitle: 'Dívidas Pendentes',
+      emptyList: 'Nenhuma dívida registrada.',
+      creditor: 'Credor',
+      remaining: 'Restante',
+      interestRate: 'Juros Mensais',
+      minPayment: 'Pagamento Mín.',
+      dueDay: 'Dia de Venc.',
+      statusActive: 'Ativa',
+      statusPaidOff: 'Quitada',
+      simulatorTitle: 'Simulador de Quitação (Bola de Neve vs. Avalanche)',
+      simulatorSubtitle:
+        'Informe um orçamento mensal para dívidas e compare prazos e juros totais.',
+      monthlyBudget: 'Orçamento Mensal para Dívidas (R$)',
+      simulateButton: 'Comparar Estratégias',
+      simulating: 'Simulando...',
+      invalidBudget: 'Digite um valor mensal positivo válido (ex.: 1200,00 ou 1200.00).',
+      snowball: 'Bola de Neve',
+      snowballDesc: 'Menor saldo primeiro para ganhos rápidos',
+      avalanche: 'Avalanche',
+      avalancheDesc: 'Maior taxa de juros primeiro para pagar menos juros',
+      monthsToPayoff: 'Meses até Quitar',
+      totalInterest: 'Total de Juros',
+      totalPaid: 'Total Pago',
+      payoffOrder: 'Ordem de Quitação',
+      interestSaved: 'Avalanche economiza em juros',
+    },
+    goals: {
+      totalTarget: 'Meta Total',
+      totalSaved: 'Total Guardado',
+      totalRemaining: 'Falta Guardar',
+      listTitle: 'Metas e Lista de Desejos do Casal',
+      emptyList: 'Nenhuma meta registrada ainda.',
+      targetMonth: 'Alvo',
+      noTargetMonth: 'Data flexível',
+      savedOf: 'de',
+      completed: 'Concluída',
+      planned: 'Em andamento',
+      priorities: {
+        high: 'Alta prioridade',
+        medium: 'Média prioridade',
+        low: 'Baixa prioridade',
       },
     },
     status: {
