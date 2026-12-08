@@ -267,6 +267,7 @@ export function App() {
               owners={bootstrap?.owners ?? []}
               language={language}
               t={t}
+              onDataChanged={refreshAllData}
             />
           ) : (
             <SettingsView owners={bootstrap?.owners ?? []} t={t} onFullRefresh={refreshAllData} />

@@ -11,7 +11,7 @@ import { GetMonthlySummary } from '../application/use-cases/GetMonthlySummary';
 import { SimulateDebtPayoffUseCase } from '../application/use-cases/SimulateDebtPayoffUseCase';
 import { UpsertMonthlyBudget } from '../application/use-cases/UpsertMonthlyBudget';
 import { Debt } from '../domain/entities/Debt';
-import { type Goal } from '../domain/entities/Goal';
+import { Goal } from '../domain/entities/Goal';
 import { Owner } from '../domain/entities/Owner';
 import { type Transaction } from '../domain/entities/Transaction';
 import { Money } from '../domain/value-objects/Money';
@@ -339,6 +339,85 @@ export function registerIpcHandlers(db: Database.Database): void {
     }
 
     await debtRepo.deleteById(id.trim());
+    return { ok: true, data: undefined };
+  });
+
+  // Validates and creates a new couple goal or wishlist item.
+  ipcMain.handle('goals:add', async (_event, payload: unknown): Promise<IpcResult<GoalDto>> => {
+    if (
+      !isRecord(payload) ||
+      typeof payload['title'] !== 'string' ||
+      typeof payload['ownerId'] !== 'string' ||
+      typeof payload['targetCents'] !== 'number' ||
+      typeof payload['savedCents'] !== 'number' ||
+      (payload['priority'] !== 'low' &&
+        payload['priority'] !== 'medium' &&
+        payload['priority'] !== 'high')
+    ) {
+      return { ok: false, error: 'Invalid goal payload' };
+    }
+
+    if (!Number.isInteger(payload['targetCents']) || !Number.isInteger(payload['savedCents'])) {
+      return { ok: false, error: 'Goal amounts must be integer cents' };
+    }
+
+    const rawTargetMonth =
+      typeof payload['targetMonth'] === 'string' && payload['targetMonth'].trim() !== ''
+        ? payload['targetMonth'].trim()
+        : undefined;
+
+    const goalOrError = Goal.create({
+      id: `goal-${crypto.randomUUID()}`,
+      title: payload['title'],
+      ownerId: payload['ownerId'],
+      target: Money.fromCents(payload['targetCents']),
+      saved: Money.fromCents(payload['savedCents']),
+      priority: payload['priority'],
+      targetMonth: rawTargetMonth,
+    });
+    if (goalOrError.isLeft()) {
+      return { ok: false, error: goalOrError.value };
+    }
+
+    await goalRepo.save(goalOrError.value);
+    return { ok: true, data: toGoalDto(goalOrError.value) };
+  });
+
+  // Adds positive savings to a goal via Goal.addSavings.
+  ipcMain.handle(
+    'goals:addSavings',
+    async (_event, payload: unknown): Promise<IpcResult<GoalDto>> => {
+      if (
+        !isRecord(payload) ||
+        typeof payload['id'] !== 'string' ||
+        typeof payload['amountCents'] !== 'number' ||
+        !Number.isInteger(payload['amountCents'])
+      ) {
+        return { ok: false, error: 'Invalid goal savings payload' };
+      }
+
+      const existing = await goalRepo.findById(payload['id']);
+      if (!existing) {
+        return { ok: false, error: 'Goal not found' };
+      }
+
+      const updatedOrError = existing.addSavings(Money.fromCents(payload['amountCents']));
+      if (updatedOrError.isLeft()) {
+        return { ok: false, error: updatedOrError.value };
+      }
+
+      await goalRepo.save(updatedOrError.value);
+      return { ok: true, data: toGoalDto(updatedOrError.value) };
+    },
+  );
+
+  // Deletes a goal by id.
+  ipcMain.handle('goals:delete', async (_event, id: unknown): Promise<IpcResult<void>> => {
+    if (typeof id !== 'string' || id.trim() === '') {
+      return { ok: false, error: 'Goal id must be a non-empty string' };
+    }
+
+    await goalRepo.deleteById(id.trim());
     return { ok: true, data: undefined };
   });
 

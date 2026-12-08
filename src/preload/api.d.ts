@@ -125,6 +125,20 @@ export interface RecordDebtPaymentRequest {
   readonly amountCents: number;
 }
 
+export interface AddGoalRequest {
+  readonly title: string;
+  readonly ownerId: string;
+  readonly targetCents: number;
+  readonly savedCents: number;
+  readonly priority: 'low' | 'medium' | 'high';
+  readonly targetMonth?: string;
+}
+
+export interface AddGoalSavingsRequest {
+  readonly id: string;
+  readonly amountCents: number;
+}
+
 export interface PayoffSimulationDto {
   readonly strategy: 'snowball' | 'avalanche';
   readonly monthsToPayoff: number;
@@ -156,6 +170,12 @@ export interface CoupleLedgerApi {
   recordDebtPayment: (input: RecordDebtPaymentRequest) => Promise<IpcResult<DebtDto>>;
   /** Deletes a debt record by id. */
   deleteDebt: (id: string) => Promise<IpcResult<void>>;
+  /** Creates a new couple goal or wishlist item. */
+  addGoal: (input: AddGoalRequest) => Promise<IpcResult<GoalDto>>;
+  /** Adds savings toward a goal, automatically completing it when target is reached. */
+  addGoalSavings: (input: AddGoalSavingsRequest) => Promise<IpcResult<GoalDto>>;
+  /** Deletes a goal by id. */
+  deleteGoal: (id: string) => Promise<IpcResult<void>>;
   /** Updates an existing household owner's display name or default split basis points. */
   updateOwner: (input: UpdateOwnerRequest) => Promise<IpcResult<OwnerDto>>;
   /** Clears transactions, budgets, debts, and goals while keeping owners and categories. */

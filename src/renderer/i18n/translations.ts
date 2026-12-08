@@ -137,6 +137,19 @@ export interface Translations {
       readonly medium: string;
       readonly low: string;
     };
+    readonly addTitle: string;
+    readonly titleLabel: string;
+    readonly titlePlaceholder: string;
+    readonly targetLabel: string;
+    readonly savedLabel: string;
+    readonly priorityLabel: string;
+    readonly targetMonthLabel: string;
+    readonly addButton: string;
+    readonly saving: string;
+    readonly contributePlaceholder: string;
+    readonly contributeButton: string;
+    readonly deleteButton: string;
+    readonly invalidValues: string;
   };
   readonly settings: {
     readonly title: string;
@@ -304,6 +317,19 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         medium: 'Medium priority',
         low: 'Low priority',
       },
+      addTitle: 'Add New Goal or Wishlist Item',
+      titleLabel: 'Goal Title',
+      titlePlaceholder: 'e.g., Japan Trip, Emergency Fund',
+      targetLabel: 'Target Amount (R$)',
+      savedLabel: 'Already Saved (R$)',
+      priorityLabel: 'Priority',
+      targetMonthLabel: 'Target Month (optional)',
+      addButton: 'Add Goal',
+      saving: 'Saving...',
+      contributePlaceholder: 'Add (R$)',
+      contributeButton: 'Add Savings',
+      deleteButton: 'Delete',
+      invalidValues: 'Enter a valid positive target amount and non-negative saved amount.',
     },
     settings: {
       title: 'Household Settings',
@@ -471,6 +497,20 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         medium: 'Média prioridade',
         low: 'Baixa prioridade',
       },
+      addTitle: 'Nova Meta ou Item de Desejo',
+      titleLabel: 'Título da Meta',
+      titlePlaceholder: 'ex.: Viagem ao Japão, Reserva de Emergência',
+      targetLabel: 'Valor Alvo (R$)',
+      savedLabel: 'Já Guardado (R$)',
+      priorityLabel: 'Prioridade',
+      targetMonthLabel: 'Mês Alvo (opcional)',
+      addButton: 'Adicionar Meta',
+      saving: 'Salvando...',
+      contributePlaceholder: 'Aporte (R$)',
+      contributeButton: 'Adicionar',
+      deleteButton: 'Excluir',
+      invalidValues:
+        'Digite um valor alvo positivo válido e um valor guardado maior ou igual a zero.',
     },
     settings: {
       title: 'Configurações da Casa',

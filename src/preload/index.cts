@@ -40,6 +40,15 @@ const api: CoupleLedgerApi = {
   // Deletes a debt by id.
   deleteDebt: (id) => ipcRenderer.invoke('debts:delete', id),
 
+  // Creates a new couple goal or wishlist item.
+  addGoal: (input) => ipcRenderer.invoke('goals:add', input),
+
+  // Adds savings toward a goal (immutable Domain rule).
+  addGoalSavings: (input) => ipcRenderer.invoke('goals:addSavings', input),
+
+  // Deletes a goal by id.
+  deleteGoal: (id) => ipcRenderer.invoke('goals:delete', id),
+
   // Updates a household partner or shared profile's name and default split.
   updateOwner: (input) => ipcRenderer.invoke('owners:update', input),
 
