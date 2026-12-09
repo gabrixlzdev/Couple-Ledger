@@ -67,8 +67,9 @@ renderer (React UI) -> preload (contextBridge) -> main (IPC) -> application (Use
 | :------------ | :---------------------------------------------------------------- |
 | Language      | TypeScript (`strict: true`)                                       |
 | Desktop Shell | Electron + `electron-builder` (Windows `.exe`)                    |
-| UI            | React + Vite + Tailwind CSS                                       |
+| UI            | React + Vite + Tailwind CSS + Recharts                            |
 | Database      | SQLite via `better-sqlite3` (versioned `.sql` migrations)         |
+| PDF Import    | `unpdf` (pure JS/ESM PDF text extraction)                         |
 | Testing       | Vitest                                                            |
 | Code Quality  | ESLint (Flat Config + Clean Architecture import rules) & Prettier |
 
@@ -127,10 +128,12 @@ See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full breakdown.
   - [x] Monthly Planning view (edit category limits, live actual vs. planned progress)
   - [x] Pending Debts & Payoff Simulator view (Snowball vs. Avalanche comparison)
   - [x] Couple Goals & Wishlist view (priority badges, target months, progress bars)
-- [x] **Phase 4 — `.exe` Release & Documentation Polish**
+- [x] **Phase 4 — `.exe` Release, Personalization & `v1.3.0` Feature Pack**
   - [x] `.env` personalization, Household Settings, Categories/Debts/Goals CRUD, and built-in `PT-BR` localization
+  - [x] Couple Settlement, 50/30/20 breakdown, 6-month Cashflow Trend, Edit/Search transactions, Recurring Templates, Copy Previous Month budgets, JSON Backup/Restore, and CSV Export
+  - [x] Universal Bank Statement Importer (PDF & CSV with interactive preview and installment-aware deduplication)
   - [x] End-to-end Architecture & Program Flow documentation ([docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md))
-  - [x] Windows `.exe` installer built and verified (`Couple Ledger Setup 1.1.0.exe`)
+  - [x] Windows `.exe` installer built and verified (`Couple Ledger Setup 1.3.0.exe`)
 
 ---
 

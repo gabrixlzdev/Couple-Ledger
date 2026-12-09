@@ -27,16 +27,16 @@
 - **`src/domain/`**: Pure TypeScript with zero framework or I/O imports.
   - **Value Objects:** `Money` (integer cents, immutable arithmetic, deterministic `allocate` splitting).
   - **Entities:** `Owner`, `Transaction`, `MonthlyBudget`, `Debt`, `Goal` (self-validating factories returning `Either<string, Entity>`).
-  - **Domain Services:** `projectInstallments` (multi-month credit card installments with month-end clamping and deterministic remainder cents) and `simulateDebtPayoff` (Snowball vs. Avalanche month-by-month simulation).
+  - **Domain Services:** `projectInstallments` (multi-month credit card installments with month-end clamping and deterministic remainder cents), `simulateDebtPayoff` (Snowball vs. Avalanche month-by-month simulation), `calculateCoupleSettlement` (deterministic integer-cent couple split), and `parseBankStatement` (universal CSV/PDF statement parser + installment-aware duplicate detection).
   - **Repository Interfaces:** `IOwnerRepository`, `ITransactionRepository`, `IMonthlyBudgetRepository`, `IDebtRepository`, `IGoalRepository`.
 - **`src/application/`**: Use Cases (`AddTransaction`, `GetMonthlySummary`, `UpsertMonthlyBudget`, `SimulateDebtPayoffUseCase`) and DTOs. Depends only on `src/domain/`.
-- **`src/infrastructure/`**: `better-sqlite3` connection (`WAL` mode + `PRAGMA foreign_keys = ON`), versioned `.sql` migrations (`001_initial_schema.sql`), concrete SQLite repositories (`Sqlite*Repository`), and idempotent fictitious demo seeder (`seed.ts`).
+- **`src/infrastructure/`**: `better-sqlite3` connection (`WAL` mode + `PRAGMA foreign_keys = ON`), versioned `.sql` migrations (`001_initial_schema.sql`, `002_recurring_templates.sql`, `003_import_fingerprint.sql`), concrete SQLite repositories (`Sqlite*Repository`), PDF text extractor (`importers/extractPdfText.ts` via `unpdf`), and idempotent fictitious demo seeder (`seed.ts`).
 - **`src/main/` & `src/preload/`**:
   - `src/main/envConfig.ts`: Zero-dependency `.env` loader for startup overrides (`COUPLE_PARTNER_A_NAME`, `COUPLE_PARTNER_B_NAME`, `COUPLE_SHARED_SPLIT_BPS`, `COUPLE_SEED_DEMO`, `COUPLE_DB_PATH`).
   - `src/main/index.ts`: App boot sequence, SQLite initialization, migrations, and secure `BrowserWindow` creation (`contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`).
-  - `src/main/ipcHandlers.ts`: Runtime payload validation, wiring of Use Cases & Repositories, and serialization of Domain entities into plain JSON-safe DTOs (`IpcResult<T>`).
+  - `src/main/ipcHandlers.ts`: Runtime payload validation, wiring of Use Cases & Repositories, native OS file dialogs (JSON backup/restore, CSV export, PDF/CSV statement import), and serialization of Domain entities into plain JSON-safe DTOs (`IpcResult<T>`).
   - `src/preload/index.cts` & `src/preload/api.d.ts`: Narrow typed `window.api` whitelist exposed via `contextBridge`.
-- **`src/renderer/`**: React + TypeScript + Tailwind CSS + Recharts views (`DashboardView`, `TransactionsView`, `BudgetsView`, `DebtsView`, `GoalsView`, `SettingsView`), currency/date formatters, and `EN`/`PT-BR` UI localization (`translations.ts`).
+- **`src/renderer/`**: React + TypeScript + Tailwind CSS + Recharts views (`DashboardView`, `TransactionsView`, `BudgetsView`, `DebtsView`, `GoalsView`, `SettingsView`, `ImportStatementModal`), currency/date formatters, and `EN`/`PT-BR` UI localization (`translations.ts`).
 
 ---
 
