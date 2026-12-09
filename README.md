@@ -1,17 +1,36 @@
 # Couple Ledger
 
 [![CI](https://github.com/gabrixlzdev/Couple-Ledger/actions/workflows/ci.yml/badge.svg)](https://github.com/gabrixlzdev/Couple-Ledger/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/gabrixlzdev/Couple-Ledger)](https://github.com/gabrixlzdev/Couple-Ledger/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](./LICENSE)
 
-A local-first Windows desktop application (`.exe`) for two partners to plan monthly budgets, split shared household expenses, project credit card installments, and simulate debt payoff strategies.
+A local-first Windows desktop application (`.exe`) for two partners to plan monthly budgets, split shared household expenses, project credit card installments, import bank statements (PDF & CSV), and simulate debt payoff strategies.
 
-> **Status:** **v1.3.0 Released** — All 4 phases + `v1.3.0` feature pack complete: 6 interactive desktop screens with **Universal Bank Statement Import (PDF & CSV with installment-aware deduplication)**, Couple Settlement, 50/30/20 rule breakdown, 6-month cashflow trend chart, editable/searchable transactions, recurring templates, copy-previous-month budgets, JSON backup/restore, CSV export, `.env` personalization, `EN`/`PT-BR` localization, Windows `.exe` installer, and `26` test files (`112` passing tests). See [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) and [docs/ROADMAP.md](./docs/ROADMAP.md).
+> **Status:** **v1.3.1 Released** — All 6 interactive desktop screens wired end-to-end with SQLite, `.env` personalization, `EN` ↔ `PT-BR` localization, Windows `.exe` installer, GitHub Actions CI, and **26 test files (`112` passing Vitest tests)**.
+
+---
+
+## Quick Start
+
+### Option A — Download Windows Installer (`.exe`)
+
+Download the latest installer from **[GitHub Releases](https://github.com/gabrixlzdev/Couple-Ledger/releases/latest)**. On first launch, the app automatically initializes a local SQLite database inside `%APPDATA%\couple-ledger\` with realistic **fictitious demo data** so you can explore every screen immediately (and clear it in one click under **Settings**).
+
+### Option B — Run Locally from Source
+
+```bash
+git clone https://github.com/gabrixlzdev/Couple-Ledger.git
+cd Couple-Ledger
+npm ci
+npm run dev
+```
 
 ---
 
 ## Core Features
 
 - **Monthly Dashboard:** KPI summary cards, Expenses by Category (Donut), Expenses by Owner (Pie), **Couple Monthly Split & Responsibility** (integer-cent `Money.allocate`), **50/30/20 Rule Breakdown**, **6-Month Income vs. Expenses Trend** bar chart, and Planned vs. Actual category progress bars.
-- **Transactions, Installments, Bank Import & Recurring Bills:** Add, **edit**, **search**, filter (by owner/category), delete, **import bank statements (PDF or CSV)** with interactive review & installment-aware deduplication, and **export to CSV** (`UTF-8 BOM` for Excel) with automatic `1x–24x` installment projection and reusable **Recurring Monthly Templates**.
+- **Transactions, Installments, Bank Import & Recurring Bills:** Add, **inline auto-save Category/Owner**, edit, search, filter, delete, **import bank statements (PDF or CSV)** with interactive per-row editing & installment-aware deduplication/upsert, export any month to Excel-friendly **CSV (`UTF-8 BOM`)**, project `1x–24x` credit card installments, and apply reusable **Recurring Monthly Templates** in one click.
 - **Monthly Category Budgets:** Set or adjust monthly spending limits per category, **copy budgets from the previous month** in one click, and track remaining / over-budget status live.
 - **Pending Debts & Payoff Simulator:** Full CRUD (add debt, record payments, delete) plus side-by-side **Snowball vs. Avalanche** payoff comparison.
 - **Couple Goals & Wishlist:** Create goals with priority badges & target months, contribute savings (auto-completing at 100%), and delete entries.
@@ -19,14 +38,34 @@ A local-first Windows desktop application (`.exe`) for two partners to plan mont
 
 ---
 
-## How It Works (Program Flow)
+## Key Engineering Decisions & Trade-Offs
 
-1. **Startup:** Electron Main (`src/main/index.ts`) loads optional overrides from `.env` (see `.env.example`), opens the local SQLite database inside the OS `userData` folder, applies pending `.sql` migrations, and initializes owners/categories (plus optional fictitious demo data).
-2. **Secure IPC Bridge:** The React UI (`src/renderer/`) never touches Node.js or SQLite directly — it calls strictly typed methods on `window.api` (`src/preload/index.cts`).
-3. **Validation & Business Rules:** Electron Main (`src/main/ipcHandlers.ts`) validates every payload and calls Application Use Cases (`src/application/`) and pure Domain Entities/Services (`src/domain/`), keeping all monetary math in integer cents.
-4. **Persistence & Live UI Sync:** Concrete SQLite repositories (`src/infrastructure/`) persist changes atomically and return JSON-safe DTOs; React refreshes affected views automatically.
+1. **Integer Cents & Basis Points Only (No Floating-Point Money):** Every monetary amount is stored and calculated in integer cents (`1050` = `R$ 10.50`) and every percentage/interest rate in basis points (`5000` = `50.00%`). `Money.allocate` distributes odd cents deterministically so split parts always sum back to the exact total.
+2. **ESLint-Enforced Clean Architecture:** Inward-only dependency boundaries are verified automatically on every commit and CI run via `eslint.config.js` (`src/domain/` has zero imports from Electron, React, or SQLite, making the core rules reusable in a future web/mobile app).
+3. **Electron Security Hardening:** Runs with `contextIsolation: true`, `nodeIntegration: false`, and `sandbox: true`. The Renderer can only call a narrow, typed `window.api` exposed over `contextBridge`, and every IPC payload is validated at runtime in `src/main/ipcHandlers.ts`.
+4. **Two-Layer Statement Deduplication Without External Runtimes:** PDF text extraction uses pure-JS `unpdf` (keeping the Windows `.exe` self-contained with zero Python runtime required), paired with a pure Domain deduplication engine (`import_fingerprint` + same-month installment matching) so next month's bank statement never double-counts already-projected installments.
 
-See [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for the complete step-by-step data trace and schema.
+---
+
+## Architecture & Project Structure
+
+Full end-to-end program flow and schema documentation live in [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md).
+
+```text
+renderer (React UI) -> preload (contextBridge) -> main (IPC) -> application (Use Cases) -> domain (Entities & Services) <- infrastructure (SQLite & PDF)
+```
+
+```text
+src/
+├── domain/          # Pure TypeScript: Money VO, Entities, Services, Repository interfaces, Either<L, R>
+├── application/     # Use Cases (AddTransaction, GetMonthlySummary, UpsertMonthlyBudget, SimulateDebtPayoff)
+├── infrastructure/  # SQLite (better-sqlite3), versioned .sql migrations (001–003), repos, seeder, unpdf
+├── main/            # Electron lifecycle, .env loader, validated IPC handlers, native file dialogs
+├── preload/         # Narrow typed window.api bridge (CommonJS .cjs for sandbox: true)
+└── renderer/        # React + Tailwind CSS + Recharts views, formatters, EN/PT-BR translations
+tests/               # 26 Vitest unit & SQLite integration test suites (112 passing tests)
+docs/                # ARCHITECTURE.md & ROADMAP.md
+```
 
 ---
 
@@ -42,22 +81,7 @@ COUPLE_SEED_DEMO=true
 COUPLE_DB_PATH=
 ```
 
-You can also rename partners, manage custom categories, or clear demo data at any time from the in-app **Settings** tab.
-
----
-
-## Architecture & Engineering Principles
-
-Couple Ledger follows **Clean Architecture** with strict inward-only dependencies. Full details live in [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md).
-
-```text
-renderer (React UI) -> preload (contextBridge) -> main (IPC) -> application (Use Cases) -> domain (Entities & Interfaces) <- infrastructure (SQLite)
-```
-
-1. **Pure Domain Layer (`src/domain/`):** Entities, Value Objects, financial rules, and repository interfaces in pure TypeScript with zero framework or I/O imports.
-2. **Integer-Only Monetary Math:** Currency amounts are stored and calculated in **integer cents** (`1050` = `R$ 10.50`) and percentages in **basis points** (`5000` = `50.00%`), avoiding IEEE-754 floating-point rounding errors.
-3. **Process Isolation (`src/main/` & `src/preload/`):** Electron runs with `contextIsolation: true` and `nodeIntegration: false`, exposing only a narrow typed API over `contextBridge`.
-4. **Automated Unit Tests (`tests/`):** Vitest coverage for domain calculations and application use cases, including odd-cent splits, installment remainders, and debt payoff edge cases.
+All real household data stays in a local SQLite database excluded from Git. You can also rename partners, manage custom categories, or clear demo data at any time from the in-app **Settings** tab.
 
 ---
 
@@ -65,12 +89,12 @@ renderer (React UI) -> preload (contextBridge) -> main (IPC) -> application (Use
 
 | Area          | Technology                                                        |
 | :------------ | :---------------------------------------------------------------- |
-| Language      | TypeScript (`strict: true`)                                       |
-| Desktop Shell | Electron + `electron-builder` (Windows `.exe`)                    |
+| Language      | TypeScript (`strict: true`, `noUncheckedIndexedAccess`)           |
+| Desktop Shell | Electron + `electron-builder` (Windows NSIS `.exe`)               |
 | UI            | React + Vite + Tailwind CSS + Recharts                            |
-| Database      | SQLite via `better-sqlite3` (versioned `.sql` migrations)         |
+| Database      | SQLite via `better-sqlite3` (WAL mode + versioned `.sql` scripts) |
 | PDF Import    | `unpdf` (pure JS/ESM PDF text extraction)                         |
-| Testing       | Vitest                                                            |
+| Testing       | Vitest (`26` test files, `112` passing tests)                     |
 | Code Quality  | ESLint (Flat Config + Clean Architecture import rules) & Prettier |
 
 ---
@@ -78,7 +102,7 @@ renderer (React UI) -> preload (contextBridge) -> main (IPC) -> application (Use
 ## Available Scripts
 
 ```bash
-npm install            # Install project dependencies
+npm ci                 # Install exact locked dependencies
 npm run dev            # Launch Vite + Electron desktop window with live reload
 npm run dev:renderer   # Start Vite dev server for the React UI only
 npm run build          # Compile React UI (dist/) and Electron shell (dist-electron/)
@@ -87,56 +111,18 @@ npm run typecheck      # Run strict TypeScript checks across Renderer and Electr
 npm run lint           # Run ESLint code quality and architecture boundary checks
 npm run format         # Auto-format project files with Prettier
 npm run format:check   # Verify Prettier formatting without modifying files
-npm test               # Run Vitest unit tests once
+npm test               # Run Vitest unit & integration tests once
 npm run test:watch     # Run Vitest in interactive watch mode
 ```
 
 ---
 
-## Development Roadmap & Progress
+## Roadmap
 
-See [docs/ROADMAP.md](./docs/ROADMAP.md) for the full breakdown.
-
-- [x] **Phase 0 — Project Setup & Tooling**
-  - [x] Architecture baseline, roadmap, and privacy `.gitignore`
-  - [x] Initialize `package.json`, strict TypeScript (`tsconfig.json`), and Vitest
-  - [x] Configure ESLint & Prettier
-  - [x] Set up React, Vite, and Tailwind CSS renderer shell (`src/renderer/`)
-  - [x] Set up Electron (`main` / `preload`) and Windows `.exe` packaging (`electron-builder`)
-- [x] **Phase 1 — Pure Domain & Unit Tests**
-  - [x] `Money` Value Object core (integer cents, immutability, safe arithmetic) + unit tests
-  - [x] Deterministic couple expense splitting (`Money.allocate` / proportional basis points) + unit tests
-  - [x] Functional `Either<Left, Right>` error-handling utility + unit tests
-  - [x] `Transaction` Entity (validation invariants, ISO dates, installments, `signedAmount`) + unit tests
-  - [x] `MonthlyBudget` Entity (planned vs. actual variance & over-budget checks) + unit tests
-  - [x] `Debt` Entity (basis-point monthly interest, immutable payments, auto `paid_off` status) + unit tests
-  - [x] Credit card installment projection (`projectInstallments` with month-end clamping) + unit tests
-  - [x] Debt payoff simulation (`simulateDebtPayoff` — Snowball vs. Avalanche) + unit tests
-  - [x] `Owner` Entity (partner & shared basis-point splits) + unit tests
-  - [x] `Goal` Entity (couple goals, wishlist, savings & monthly target) + unit tests
-- [x] **Phase 2 — SQLite Infrastructure & Application Use Cases**
-  - [x] Domain Repository interfaces (`IOwner`, `ITransaction`, `IMonthlyBudget`, `IDebt`, `IGoal`)
-  - [x] SQLite connection (`better-sqlite3`), `001_initial_schema.sql`, and transactional migration runner + tests
-  - [x] Concrete SQLite repositories (`SqliteOwner`, `SqliteTransaction`, `SqliteMonthlyBudget`, `SqliteDebt`, `SqliteGoal`) + integration tests
-  - [x] Application Use Cases (`AddTransaction`, `GetMonthlySummary`, `UpsertMonthlyBudget`, `SimulateDebtPayoffUseCase`) + unit tests
-  - [x] Idempotent fictitious demo data seeder (`seedDemoData`) + integration test
-- [x] **Phase 3 — Electron IPC & React UI**
-  - [x] Typed Preload (`contextBridge`) and validated Main IPC handlers wired to SQLite & Use Cases
-  - [x] UI preferences (`EN`/`PT-BR`, `YYYY-MM-DD`/`DD/MM/YYYY`), formatters + tests, and navigation shell
-  - [x] Monthly Dashboard with Recharts (Donut by category, Pie by owner, Planned vs. Actual)
-  - [x] Interactive Transactions & Installments view (add, filter by owner/category, delete)
-  - [x] Monthly Planning view (edit category limits, live actual vs. planned progress)
-  - [x] Pending Debts & Payoff Simulator view (Snowball vs. Avalanche comparison)
-  - [x] Couple Goals & Wishlist view (priority badges, target months, progress bars)
-- [x] **Phase 4 — `.exe` Release, Personalization & `v1.3.0` Feature Pack**
-  - [x] `.env` personalization, Household Settings, Categories/Debts/Goals CRUD, and built-in `PT-BR` localization
-  - [x] Couple Settlement, 50/30/20 breakdown, 6-month Cashflow Trend, Edit/Search transactions, Recurring Templates, Copy Previous Month budgets, JSON Backup/Restore, and CSV Export
-  - [x] Universal Bank Statement Importer (PDF & CSV with interactive preview and installment-aware deduplication)
-  - [x] End-to-end Architecture & Program Flow documentation ([docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md))
-  - [x] Windows `.exe` installer built and verified (`Couple Ledger Setup 1.3.0.exe`)
+All 4 planned phases are complete — see [docs/ROADMAP.md](./docs/ROADMAP.md) for the milestone history and upcoming `v1.4` / `v2.0` ideas.
 
 ---
 
-## Author
+## Author & License
 
-Built by **Gabriel Xavier Luz** ([gabrixlzdev](https://github.com/gabrixlzdev)).
+Built by **Gabriel Xavier Luz** ([gabrixlzdev](https://github.com/gabrixlzdev)). Released under the [MIT License](./LICENSE).
