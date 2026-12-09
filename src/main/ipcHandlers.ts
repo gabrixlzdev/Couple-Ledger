@@ -1074,11 +1074,12 @@ export function registerIpcHandlers(db: Database.Database): void {
 
         const rawExisting = db
           .prepare(
-            `SELECT occurred_on, description, amount_cents, type,
+            `SELECT id, occurred_on, description, amount_cents, type,
                     installment_number, total_installments, import_fingerprint
              FROM transactions`,
           )
           .all() as {
+          id: string;
           occurred_on: string;
           description: string;
           amount_cents: number;
@@ -1089,6 +1090,7 @@ export function registerIpcHandlers(db: Database.Database): void {
         }[];
 
         const existingTxs: ExistingTransactionSummary[] = rawExisting.map((r) => ({
+          id: r.id,
           occurredOn: r.occurred_on,
           description: r.description,
           amountCents: r.amount_cents,
@@ -1155,8 +1157,14 @@ export function registerIpcHandlers(db: Database.Database): void {
           }
         : undefined;
 
+      const existingId =
+        typeof item['existingTransactionId'] === 'string' &&
+        item['existingTransactionId'].trim() !== ''
+          ? item['existingTransactionId'].trim()
+          : null;
+
       const txOrError = Transaction.create({
-        id: `tx-imp-${crypto.randomUUID()}`,
+        id: existingId ?? `tx-imp-${crypto.randomUUID()}`,
         description: item['description'],
         amount: Money.fromCents(item['amountCents']),
         type: item['type'],
@@ -1173,16 +1181,24 @@ export function registerIpcHandlers(db: Database.Database): void {
       validatedRows.push({ tx: txOrError.value, fingerprint: item['fingerprint'] });
     }
 
-    const insertStmt = db.prepare(`
+    const upsertStmt = db.prepare(`
       INSERT INTO transactions (
         id, description, amount_cents, type, category_id, owner_id,
         occurred_on, installment_group_id, installment_number, total_installments, import_fingerprint
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(id) DO UPDATE SET
+        description = excluded.description,
+        amount_cents = excluded.amount_cents,
+        type = excluded.type,
+        category_id = excluded.category_id,
+        owner_id = excluded.owner_id,
+        occurred_on = excluded.occurred_on,
+        import_fingerprint = COALESCE(excluded.import_fingerprint, transactions.import_fingerprint)
     `);
 
     const insertAll = db.transaction(() => {
       for (const { tx, fingerprint } of validatedRows) {
-        insertStmt.run(
+        upsertStmt.run(
           tx.id,
           tx.description,
           tx.amount.cents,

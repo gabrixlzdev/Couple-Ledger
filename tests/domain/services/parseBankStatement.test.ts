@@ -98,6 +98,7 @@ describe('parseBankStatement', () => {
     // Existing DB already has installment 2/3 projected in January 2027 from December's purchase!
     const existing = [
       {
+        id: 'tx-proj-2',
         occurredOn: '2027-01-15',
         description: 'Living Room Magalu TV',
         amountCents: 60000,
@@ -110,6 +111,7 @@ describe('parseBankStatement', () => {
     expect(preview).toHaveLength(2);
     expect(preview[0]?.isDuplicate).toBe(true);
     expect(preview[0]?.duplicateReason).toBe('installment_match');
+    expect(preview[0]?.existingTransactionId).toBe('tx-proj-2');
     expect(preview[1]?.isDuplicate).toBe(false);
     expect(preview[1]?.suggestedCategoryId).toBe('cat-dining');
   });

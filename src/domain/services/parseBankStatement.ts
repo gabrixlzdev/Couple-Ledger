@@ -17,6 +17,7 @@ export interface ParsedStatementRow {
 }
 
 export interface ExistingTransactionSummary {
+  readonly id?: string;
   readonly occurredOn: string;
   readonly description: string;
   readonly amountCents: number;
@@ -31,6 +32,7 @@ export interface ExistingTransactionSummary {
 export interface StatementPreviewItem extends ParsedStatementRow {
   readonly isDuplicate: boolean;
   readonly duplicateReason?: 'exact_fingerprint' | 'same_date_amount' | 'installment_match';
+  readonly existingTransactionId?: string;
   readonly suggestedCategoryId: string;
 }
 
@@ -466,23 +468,27 @@ export function markStatementDuplicates(
     readonly type: 'income' | 'expense';
   }[],
 ): StatementPreviewItem[] {
-  const fingerprintSet = new Set<string>();
+  const fingerprintMap = new Map<string, string | undefined>();
   for (const tx of existingTxs) {
     if (tx.importFingerprint) {
-      fingerprintSet.add(tx.importFingerprint);
+      fingerprintMap.set(tx.importFingerprint, tx.id);
     }
-    fingerprintSet.add(buildStatementFingerprint(tx.occurredOn, tx.amountCents, tx.description));
+    fingerprintMap.set(
+      buildStatementFingerprint(tx.occurredOn, tx.amountCents, tx.description),
+      tx.id,
+    );
   }
 
   return parsedRows.map((row) => {
     const suggestedCategoryId = suggestCategoryId(row.description, row.type, categories);
 
     // Layer 1: Exact fingerprint match.
-    if (fingerprintSet.has(row.fingerprint)) {
+    if (fingerprintMap.has(row.fingerprint)) {
       return {
         ...row,
         isDuplicate: true,
         duplicateReason: 'exact_fingerprint',
+        existingTransactionId: fingerprintMap.get(row.fingerprint),
         suggestedCategoryId,
       };
     }
@@ -507,6 +513,7 @@ export function markStatementDuplicates(
             ...row,
             isDuplicate: true,
             duplicateReason: 'installment_match',
+            existingTransactionId: tx.id,
             suggestedCategoryId,
           };
         }
@@ -524,6 +531,7 @@ export function markStatementDuplicates(
           ...row,
           isDuplicate: true,
           duplicateReason: 'installment_match',
+          existingTransactionId: tx.id,
           suggestedCategoryId,
         };
       }
@@ -539,6 +547,7 @@ export function markStatementDuplicates(
           ...row,
           isDuplicate: true,
           duplicateReason: 'same_date_amount',
+          existingTransactionId: tx.id,
           suggestedCategoryId,
         };
       }

@@ -206,6 +206,7 @@ export interface StatementPreviewRowDto {
   readonly fingerprint: string;
   readonly isDuplicate: boolean;
   readonly duplicateReason?: 'exact_fingerprint' | 'same_date_amount' | 'installment_match';
+  readonly existingTransactionId?: string;
   readonly suggestedCategoryId: string;
 }
 
@@ -215,6 +216,7 @@ export interface StatementPreviewDto {
 }
 
 export interface CommitStatementRowRequest {
+  readonly existingTransactionId?: string;
   readonly occurredOn: string;
   readonly description: string;
   readonly amountCents: number;

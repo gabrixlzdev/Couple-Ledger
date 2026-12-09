@@ -85,7 +85,6 @@ export function TransactionsView({
     });
   }, []);
 
-  const ownerMap = new Map(owners.map((o) => [o.id, getOwnerDisplayName(o, language)]));
   const categoryMap = new Map(categories.map((c) => [c.id, c]));
 
   // Keep form dropdown defaults valid if bootstrap finished loading after mount.
@@ -169,6 +168,29 @@ export function TransactionsView({
   async function handleDelete(id: string): Promise<void> {
     if (!window.api) return;
     const res = await window.api.deleteTransaction(id);
+    if (res.ok) {
+      onDataChanged();
+    } else {
+      setFormError(res.error);
+    }
+  }
+
+  // Immediately persists an inline Category or Owner change directly from the Transactions table.
+  async function handleInlineUpdate(
+    tx: TransactionDto,
+    patch: { readonly categoryId?: string; readonly ownerId?: string },
+  ): Promise<void> {
+    if (!window.api) return;
+    setFormError(null);
+    const res = await window.api.updateTransaction({
+      id: tx.id,
+      description: tx.description,
+      amountCents: tx.amountCents,
+      type: tx.type,
+      categoryId: patch.categoryId ?? tx.categoryId,
+      ownerId: patch.ownerId ?? tx.ownerId,
+      occurredOn: tx.occurredOn,
+    });
     if (res.ok) {
       onDataChanged();
     } else {
@@ -595,56 +617,77 @@ export function TransactionsView({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/60">
-                {filtered.map((tx) => {
-                  const cat = categoryMap.get(tx.categoryId);
-                  return (
-                    <tr key={tx.id} className="hover:bg-slate-800/30">
-                      <td className="py-2.5 pr-4 font-mono text-xs text-slate-400">
-                        {formatIsoDate(tx.occurredOn, dateFormat)}
-                      </td>
-                      <td className="py-2.5 pr-4 font-medium text-slate-100">
-                        {tx.description}
-                        {tx.installment && (
-                          <span className="ml-2 rounded bg-violet-500/15 px-1.5 py-0.5 text-[11px] font-semibold text-violet-300">
-                            {tx.installment.number}/{tx.installment.total}
-                          </span>
-                        )}
-                      </td>
-                      <td className="py-2.5 pr-4 text-xs text-slate-300">
-                        {cat ? getCategoryDisplayName(cat, language) : tx.categoryId}
-                      </td>
-                      <td className="py-2.5 pr-4 text-xs text-slate-300">
-                        {ownerMap.get(tx.ownerId) ?? tx.ownerId}
-                      </td>
-                      <td
-                        className={`py-2.5 pr-4 text-right font-mono font-semibold ${
-                          tx.type === 'income' ? 'text-emerald-400' : 'text-rose-400'
-                        }`}
+                {filtered.map((tx) => (
+                  <tr key={tx.id} className="hover:bg-slate-800/30">
+                    <td className="py-2.5 pr-4 font-mono text-xs text-slate-400">
+                      {formatIsoDate(tx.occurredOn, dateFormat)}
+                    </td>
+                    <td className="py-2.5 pr-4 font-medium text-slate-100">
+                      {tx.description}
+                      {tx.installment && (
+                        <span className="ml-2 rounded bg-violet-500/15 px-1.5 py-0.5 text-[11px] font-semibold text-violet-300">
+                          {tx.installment.number}/{tx.installment.total}
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-2.5 pr-4 text-xs text-slate-300">
+                      <select
+                        aria-label={t.transactions.category}
+                        value={tx.categoryId}
+                        onChange={(e) =>
+                          void handleInlineUpdate(tx, { categoryId: e.target.value })
+                        }
+                        className="rounded border border-slate-800 bg-slate-950/70 px-2 py-1 text-xs text-slate-200 focus:border-emerald-500 focus:outline-none"
                       >
-                        {tx.type === 'income' ? '+' : '-'}
-                        {formatCents(tx.amountCents, language)}
-                      </td>
-                      <td className="py-2.5 text-right">
-                        <div className="flex justify-end gap-1">
-                          <button
-                            type="button"
-                            onClick={() => startEditing(tx)}
-                            className="rounded px-2 py-1 text-xs text-slate-400 hover:bg-sky-500/15 hover:text-sky-300"
-                          >
-                            {t.transactions.editButton}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => void handleDelete(tx.id)}
-                            className="rounded px-2 py-1 text-xs text-slate-400 hover:bg-rose-500/15 hover:text-rose-300"
-                          >
-                            {t.transactions.deleteButton}
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
+                        {categories.map((cat) => (
+                          <option key={cat.id} value={cat.id}>
+                            {getCategoryDisplayName(cat, language)}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                    <td className="py-2.5 pr-4 text-xs text-slate-300">
+                      <select
+                        aria-label={t.transactions.owner}
+                        value={tx.ownerId}
+                        onChange={(e) => void handleInlineUpdate(tx, { ownerId: e.target.value })}
+                        className="rounded border border-slate-800 bg-slate-950/70 px-2 py-1 text-xs text-slate-200 focus:border-emerald-500 focus:outline-none"
+                      >
+                        {owners.map((owner) => (
+                          <option key={owner.id} value={owner.id}>
+                            {getOwnerDisplayName(owner, language)}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                    <td
+                      className={`py-2.5 pr-4 text-right font-mono font-semibold ${
+                        tx.type === 'income' ? 'text-emerald-400' : 'text-rose-400'
+                      }`}
+                    >
+                      {tx.type === 'income' ? '+' : '-'}
+                      {formatCents(tx.amountCents, language)}
+                    </td>
+                    <td className="py-2.5 text-right">
+                      <div className="flex justify-end gap-1">
+                        <button
+                          type="button"
+                          onClick={() => startEditing(tx)}
+                          className="rounded px-2 py-1 text-xs text-slate-400 hover:bg-sky-500/15 hover:text-sky-300"
+                        >
+                          {t.transactions.editButton}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleDelete(tx.id)}
+                          className="rounded px-2 py-1 text-xs text-slate-400 hover:bg-rose-500/15 hover:text-rose-300"
+                        >
+                          {t.transactions.deleteButton}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
